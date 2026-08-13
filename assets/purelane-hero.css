@@ -108,10 +108,15 @@
   object-position: center bottom;
 }
 
+/* The prototype gave these spans d1/d2/d3 to stagger their entrance — the same
+   class names its type scale uses for display sizes (.d1 is clamp(48px..112px)).
+   It got away with it because the spans were empty, painted by background-image.
+   With a real <img> inside, any image that has not loaded yet renders its alt
+   text at 112px across the hero. Delays are namespaced. */
 .purelane-hero .hslide.on .hp { opacity: 1; transform: none; }
-.purelane-hero .hslide.on .hp.d1 { transition-delay: 0.06s; }
-.purelane-hero .hslide.on .hp.d2 { transition-delay: 0.3s; }
-.purelane-hero .hslide.on .hp.d3 { transition-delay: 0.54s; }
+.purelane-hero .hslide.on .hp-1 { transition-delay: 0.06s; }
+.purelane-hero .hslide.on .hp-2 { transition-delay: 0.3s; }
+.purelane-hero .hslide.on .hp-3 { transition-delay: 0.54s; }
 
 /* one product, full stage height */
 .purelane-hero .hs1 .a { height: 100%; z-index: 3; }

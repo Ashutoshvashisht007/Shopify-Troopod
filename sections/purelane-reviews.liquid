@@ -2,10 +2,19 @@
 <script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
-  # Reviews come from purelane_review metaobject entries. Section blocks are
-  # kept as a fallback so the section renders something the moment it is added,
-  # before anyone has set the metaobjects up.
+  # Reviews come from purelane_review metaobject entries.
+  #
+  # Read straight off shop.metaobjects rather than making the merchant curate a
+  # list in the theme editor: adding a review in Content → Metaobjects puts it
+  # on the homepage, which is the workflow a marketing team actually wants. The
+  # curated list setting is still honoured when someone wants to pick a
+  # specific subset, and section blocks remain a fallback so the section is
+  # never empty the moment it is added.
   assign entries = section.settings.reviews
+  if entries.size == 0
+    assign entries = shop.metaobjects.purelane_review.values
+  endif
+
   assign use_metaobjects = false
   if entries.size > 0
     assign use_metaobjects = true
@@ -144,7 +153,7 @@
       "id": "reviews",
       "metaobject_type": "purelane_review",
       "label": "Reviews",
-      "info": "Managed in Content → Metaobjects, so the same review can be reused on other pages."
+      "info": "Leave empty to show every review from Content → Metaobjects. Pick entries here only to show a specific subset, in a specific order."
     },
     {
       "type": "header",

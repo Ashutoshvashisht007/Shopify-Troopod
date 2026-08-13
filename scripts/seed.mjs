@@ -1,159 +1,147 @@
 #!/usr/bin/env node
 /**
- * Seeds the Purelane dev store: metafield definitions, metaobject definition
- * and entries, products (including the three deliberate edge cases), product
- * media, collections and combo products.
+ * Seeds the Purelane dev store from scripts/seed-data.json: metafield
+ * definitions, the review metaobject definition and its entries, collections,
+ * products (including the three deliberate edge cases), product media and the
+ * combo products the homepage sections read.
  *
- * Everything the five homepage sections read comes from here, so the store can
- * be rebuilt from scratch in one command rather than clicked together by hand.
- * It is idempotent: existing handles are updated, not duplicated.
+ * Usage:
+ *   shopify store auth -s <store> --scopes "<scopes>"   # once, see README
+ *   node scripts/seed.mjs
  *
- *   SHOPIFY_ADMIN_TOKEN=shpat_... node scripts/seed.mjs
+ * Flags:  --dry   print what would run without writing
  *
- * Optional: --dry to print what it would do without writing.
+ * Transport is `shopify store execute`, so there is no Admin API token to
+ * create, paste, rotate or leak — the CLI's own store session is the only
+ * credential, and nothing secret ends up in the repo or in a shell history.
+ * Calls are batched with GraphQL aliases to keep the number of CLI
+ * invocations (and their start-up cost) down.
+ *
+ * Re-running is safe: products upsert by handle via productSet, metaobjects
+ * via metaobjectUpsert, and media is only attached to products that have none.
  */
 
-import { readFile } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
+const run = promisify(execFile);
+
 const STORE = process.env.SHOPIFY_STORE || 'purelane-assignment-lyw1aoer.myshopify.com';
-const TOKEN = process.env.SHOPIFY_ADMIN_TOKEN;
-const API = process.env.SHOPIFY_API_VERSION || '2025-10';
 const ART_DIR = process.env.PURELANE_ART_DIR || path.resolve('scripts/art');
 const DRY = process.argv.includes('--dry');
 
-if (!TOKEN) {
-  console.error('Set SHOPIFY_ADMIN_TOKEN (Admin API access token, shpat_...).');
-  process.exit(1);
-}
-
-const endpoint = `https://${STORE}/admin/api/${API}/graphql.json`;
-
-/* ------------------------------------------------------------------ */
-/* GraphQL plumbing                                                     */
-/* ------------------------------------------------------------------ */
-
+let tmp;
 let calls = 0;
+
+/* ------------------------------------------------------------------ */
+/* Transport                                                           */
+/* ------------------------------------------------------------------ */
 
 async function gql(query, variables = {}, { tolerate = [] } = {}) {
   calls++;
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Shopify-Access-Token': TOKEN
-    },
-    body: JSON.stringify({ query, variables })
-  });
+  const stamp = String(calls).padStart(3, '0');
+  const queryFile = path.join(tmp, `q${stamp}.graphql`);
+  const varsFile = path.join(tmp, `v${stamp}.json`);
+  const outFile = path.join(tmp, `o${stamp}.json`);
 
-  if (res.status === 429) {
-    await sleep(2000);
-    return gql(query, variables, { tolerate });
+  await writeFile(queryFile, query);
+  await writeFile(varsFile, JSON.stringify(variables));
+
+  await run('shopify', [
+    'store', 'execute',
+    '--store', STORE,
+    '--json',
+    '--allow-mutations',
+    '--query-file', queryFile,
+    '--variable-file', varsFile,
+    '--output-file', outFile
+  ], { maxBuffer: 32 * 1024 * 1024 });
+
+  const data = JSON.parse(await readFile(outFile, 'utf8'));
+
+  if (data.errors) {
+    throw new Error(`GraphQL: ${JSON.stringify(data.errors, null, 2)}`);
   }
 
-  const json = await res.json();
-
-  if (json.errors) {
-    throw new Error(`GraphQL: ${JSON.stringify(json.errors, null, 2)}`);
-  }
-
-  // Every Shopify mutation reports its own failures in a userErrors array
-  // rather than throwing, so they have to be checked explicitly or the script
-  // "succeeds" while writing nothing.
-  for (const [key, value] of Object.entries(json.data || {})) {
-    const errs = value?.userErrors || value?.mediaUserErrors || [];
+  // Mutations report their failures in userErrors rather than throwing, so
+  // without this check the script "succeeds" while writing nothing.
+  for (const [key, value] of Object.entries(data)) {
+    if (!value || typeof value !== 'object') continue;
+    const errs = value.userErrors || value.mediaUserErrors || [];
     const fatal = errs.filter((e) => !tolerate.includes(e.code));
-    if (fatal.length) {
-      throw new Error(`${key}: ${JSON.stringify(fatal, null, 2)}`);
-    }
+    if (fatal.length) throw new Error(`${key}: ${JSON.stringify(fatal, null, 2)}`);
   }
 
-  return json.data;
+  return data;
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (msg) => console.log(msg);
 
 /* ------------------------------------------------------------------ */
-/* Metafield + metaobject definitions                                   */
+/* Definitions                                                         */
 /* ------------------------------------------------------------------ */
 
 const METAFIELD_DEFINITIONS = [
-  {
-    namespace: 'custom',
-    key: 'badge',
-    name: 'Card badge',
-    description: 'Short label on the product card, e.g. "Best seller". Empty means no badge.',
-    type: 'single_line_text_field',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'benefit',
-    name: 'Benefit line',
-    description: 'One-line reason to buy, shown under the product inside a combo card.',
-    type: 'single_line_text_field',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'combo_items',
-    name: 'Combo items',
-    description: 'Products this bundle contains. Drives the bottles shown, the product count and the compare-at fallback.',
-    type: 'list.product_reference',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'flag',
-    name: 'Combo flag',
-    description: 'Ribbon on a combo card, e.g. "Most popular". Also highlights the card border.',
-    type: 'single_line_text_field',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'fine_print',
-    name: 'Fine print',
-    description: 'Small print under the combo price, e.g. tax and COD wording.',
-    type: 'single_line_text_field',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'blurb',
-    name: 'Card blurb',
-    description: 'Short description for the combo card. Falls back to the product description.',
-    type: 'multi_line_text_field',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'custom',
-    key: 'hero_image',
-    name: 'Hero artwork',
-    description: 'Optional full-height product shot for the hero stage, where the standard square image would be cropped.',
-    type: 'file_reference',
-    ownerType: 'PRODUCT'
-  },
-  {
-    namespace: 'reviews',
-    key: 'rating',
-    name: 'Rating',
-    description: 'Average star rating. Standard key, so a review app can take this over later.',
-    type: 'rating',
-    ownerType: 'PRODUCT',
-    validations: [{ name: 'scale_min', value: '1.0' }, { name: 'scale_max', value: '5.0' }]
-  },
-  {
-    namespace: 'reviews',
-    key: 'rating_count',
-    name: 'Rating count',
-    description: 'Number of reviews behind the rating.',
-    type: 'number_integer',
-    ownerType: 'PRODUCT'
-  }
+  ['custom', 'badge', 'Card badge', 'Short label on the product card, e.g. "Best seller". Empty means no badge.', 'single_line_text_field'],
+  ['custom', 'benefit', 'Benefit line', 'One-line reason to buy, shown under the product inside a combo card.', 'single_line_text_field'],
+  ['custom', 'combo_items', 'Combo items', 'Products this bundle contains. Drives the bottles shown, the product count and the compare-at fallback.', 'list.product_reference'],
+  ['custom', 'flag', 'Combo flag', 'Ribbon on a combo card, e.g. "Most popular". Also highlights the card border.', 'single_line_text_field'],
+  ['custom', 'fine_print', 'Fine print', 'Small print under the combo price, e.g. tax and COD wording.', 'single_line_text_field'],
+  ['custom', 'blurb', 'Card blurb', 'Short description for the combo card. Falls back to the product description.', 'multi_line_text_field']
 ];
+
+/**
+ * reviews.rating and reviews.rating_count are Shopify STANDARD definitions —
+ * the namespace/key pair is reserved and metafieldDefinitionCreate refuses it.
+ * They get enabled rather than created, which is the better outcome: the
+ * theme is reading the same keys Judge.me, Loox and Okendo write to, so a
+ * review app can be installed later with no template change.
+ */
+const STANDARD_DEFINITIONS = [
+  ['reviews', 'rating'],
+  ['reviews', 'rating_count']
+];
+
+async function ensureMetafieldDefinitions() {
+  log('Definitions');
+  METAFIELD_DEFINITIONS.forEach(([ns, key]) => log(`  metafield ${ns}.${key}`));
+  STANDARD_DEFINITIONS.forEach(([ns, key]) => log(`  standard ${ns}.${key}`));
+  if (DRY) return;
+
+  // One request, one alias per definition.
+  const parts = METAFIELD_DEFINITIONS.map(([ns, key], i) =>
+    `d${i}: metafieldDefinitionCreate(definition: $d${i}) { createdDefinition { id } userErrors { code field message } }`
+  );
+  const args = METAFIELD_DEFINITIONS.map((_, i) => `$d${i}: MetafieldDefinitionInput!`);
+
+  const variables = {};
+  METAFIELD_DEFINITIONS.forEach(([namespace, key, name, description, type], i) => {
+    variables[`d${i}`] = { namespace, key, name, description, type, ownerType: 'PRODUCT', pin: true };
+  });
+
+  await gql(
+    `mutation Defs(${args.join(', ')}) { ${parts.join('\n')} }`,
+    variables,
+    { tolerate: ['TAKEN'] }
+  );
+
+  const stdParts = STANDARD_DEFINITIONS.map(([ns, key], i) =>
+    `e${i}: standardMetafieldDefinitionEnable(ownerType: PRODUCT, namespace: "${ns}", key: "${key}", pin: true) {
+      createdDefinition { id }
+      userErrors { code field message }
+    }`
+  );
+
+  await gql(
+    `mutation Std { ${stdParts.join('\n')} }`,
+    {},
+    { tolerate: ['TAKEN', 'LIMIT_EXCEEDED', 'INVALID'] }
+  );
+}
 
 const REVIEW_DEFINITION = {
   type: 'purelane_review',
@@ -178,30 +166,12 @@ const REVIEW_DEFINITION = {
   ]
 };
 
-async function ensureMetafieldDefinitions() {
-  for (const def of METAFIELD_DEFINITIONS) {
-    log(`  metafield ${def.namespace}.${def.key}`);
-    if (DRY) continue;
-
-    await gql(
-      `mutation Create($definition: MetafieldDefinitionInput!) {
-        metafieldDefinitionCreate(definition: $definition) {
-          createdDefinition { id }
-          userErrors { code field message }
-        }
-      }`,
-      { definition: { ...def, pin: true } },
-      { tolerate: ['TAKEN'] }
-    );
-  }
-}
-
 async function ensureReviewDefinition() {
   log('  metaobject purelane_review');
   if (DRY) return;
 
   await gql(
-    `mutation Create($definition: MetaobjectDefinitionCreateInput!) {
+    `mutation Def($definition: MetaobjectDefinitionCreateInput!) {
       metaobjectDefinitionCreate(definition: $definition) {
         metaobjectDefinition { id }
         userErrors { code field message }
@@ -213,7 +183,68 @@ async function ensureReviewDefinition() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Media upload                                                         */
+/* Lookups                                                             */
+/* ------------------------------------------------------------------ */
+
+async function lookupProducts(handles) {
+  const parts = handles.map((h, i) =>
+    `p${i}: productByIdentifier(identifier: { handle: "${h}" }) { id handle media(first: 1) { nodes { id } } }`
+  );
+  const found = {};
+  // Chunked so a big catalogue does not build one enormous query.
+  for (let i = 0; i < parts.length; i += 20) {
+    const data = await gql(`query { ${parts.slice(i, i + 20).join('\n')} }`);
+    for (const value of Object.values(data)) {
+      if (value?.handle) found[value.handle] = value;
+    }
+  }
+  return found;
+}
+
+async function ensureCollections(specs) {
+  log('\nCollections');
+  const ids = {};
+  if (DRY) {
+    specs.forEach((s) => log(`  ${s.handle}`));
+    return ids;
+  }
+
+  const parts = specs.map((s, i) =>
+    `c${i}: collectionByIdentifier(identifier: { handle: "${s.handle}" }) { id handle }`
+  );
+  const existing = await gql(`query { ${parts.join('\n')} }`);
+  for (const value of Object.values(existing)) {
+    if (value?.handle) ids[value.handle] = value.id;
+  }
+
+  const missing = specs.filter((s) => !ids[s.handle]);
+  if (missing.length) {
+    const mParts = missing.map((_, i) =>
+      `m${i}: collectionCreate(input: $m${i}) { collection { id handle } userErrors { field message } }`
+    );
+    const mArgs = missing.map((_, i) => `$m${i}: CollectionInput!`);
+    const variables = {};
+    missing.forEach((s, i) => {
+      variables[`m${i}`] = {
+        handle: s.handle,
+        title: s.title,
+        descriptionHtml: `<p>${s.description}</p>`,
+        sortOrder: 'MANUAL'
+      };
+    });
+    const created = await gql(`mutation Cols(${mArgs.join(', ')}) { ${mParts.join('\n')} }`, variables);
+    for (const value of Object.values(created)) {
+      const c = value?.collection;
+      if (c) ids[c.handle] = c.id;
+    }
+  }
+
+  specs.forEach((s) => log(`  ${s.handle} ${ids[s.handle] ? '' : '(failed)'}`));
+  return ids;
+}
+
+/* ------------------------------------------------------------------ */
+/* Media                                                               */
 /* ------------------------------------------------------------------ */
 
 const uploadCache = new Map();
@@ -222,8 +253,7 @@ async function stageUpload(artName) {
   if (uploadCache.has(artName)) return uploadCache.get(artName);
 
   const filename = `${artName}.png`;
-  const filePath = path.join(ART_DIR, filename);
-  const buffer = await readFile(filePath);
+  const buffer = await readFile(path.join(ART_DIR, filename));
 
   const data = await gql(
     `mutation Stage($input: [StagedUploadInput!]!) {
@@ -233,15 +263,13 @@ async function stageUpload(artName) {
       }
     }`,
     {
-      input: [
-        {
-          filename,
-          mimeType: 'image/png',
-          resource: 'IMAGE',
-          httpMethod: 'POST',
-          fileSize: String(buffer.length)
-        }
-      ]
+      input: [{
+        filename,
+        mimeType: 'image/png',
+        resource: 'IMAGE',
+        httpMethod: 'POST',
+        fileSize: String(buffer.length)
+      }]
     }
   );
 
@@ -250,371 +278,243 @@ async function stageUpload(artName) {
   for (const p of target.parameters) form.append(p.name, p.value);
   form.append('file', new Blob([buffer], { type: 'image/png' }), filename);
 
-  const upload = await fetch(target.url, { method: 'POST', body: form });
-  if (!upload.ok) {
-    throw new Error(`Upload of ${filename} failed: ${upload.status} ${await upload.text()}`);
-  }
+  const res = await fetch(target.url, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(`Upload ${filename}: ${res.status} ${await res.text()}`);
 
   uploadCache.set(artName, target.resourceUrl);
   return target.resourceUrl;
 }
 
 /* ------------------------------------------------------------------ */
-/* Products                                                             */
+/* Products                                                            */
 /* ------------------------------------------------------------------ */
 
-async function findProductByHandle(handle) {
-  const data = await gql(
-    `query Find($handle: String!) {
-      productByIdentifier(identifier: { handle: $handle }) {
-        id
-        handle
-        variants(first: 1) { nodes { id inventoryItem { id } } }
-      }
-    }`,
-    { handle }
-  );
-  return data.productByIdentifier;
-}
-
-async function upsertProduct(spec, { isCombo = false } = {}) {
-  const existing = await findProductByHandle(spec.handle);
-  log(`  ${existing ? 'update' : 'create'} ${spec.handle}`);
-  if (DRY) return null;
-
-  const input = {
-    handle: spec.handle,
-    title: spec.title,
-    descriptionHtml: `<p>${spec.body}</p>`,
-    productType: spec.type || (isCombo ? 'Combo' : 'Homecare'),
-    vendor: 'Purelane',
-    tags: isCombo ? ['combo', 'bundle'] : ['homecare'],
-    status: 'ACTIVE'
+function metafieldsFor(spec, idsByHandle, isCombo) {
+  const fields = [];
+  const put = (namespace, key, type, value) => {
+    if (value === undefined || value === null || value === '') return;
+    fields.push({ namespace, key, type, value: String(value) });
   };
 
-  let product;
-  if (existing) {
-    input.id = existing.id;
-    const data = await gql(
-      `mutation Update($input: ProductInput!) {
-        productUpdate(input: $input) {
-          product { id handle variants(first: 1) { nodes { id inventoryItem { id } } } }
-          userErrors { field message }
-        }
-      }`,
-      { input }
-    );
-    product = data.productUpdate.product;
+  if (isCombo) {
+    put('custom', 'flag', 'single_line_text_field', spec.flag);
+    put('custom', 'fine_print', 'single_line_text_field', spec.finePrint);
+    put('custom', 'blurb', 'multi_line_text_field', spec.body);
+    const items = (spec.items || []).map((h) => idsByHandle[h]).filter(Boolean);
+    if (items.length) put('custom', 'combo_items', 'list.product_reference', JSON.stringify(items));
   } else {
-    const data = await gql(
-      `mutation Create($input: ProductInput!) {
-        productCreate(input: $input) {
-          product { id handle variants(first: 1) { nodes { id inventoryItem { id } } } }
-          userErrors { field message }
-        }
-      }`,
-      { input }
-    );
-    product = data.productCreate.product;
-  }
-
-  await setVariant(product, spec);
-  if (spec.art) await attachMedia(product, spec);
-
-  return product;
-}
-
-async function setVariant(product, spec) {
-  const variant = product.variants.nodes[0];
-
-  await gql(
-    `mutation Variants($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-      productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-        productVariants { id }
-        userErrors { field message }
-      }
-    }`,
-    {
-      productId: product.id,
-      variants: [
-        {
-          id: variant.id,
-          price: spec.price,
-          compareAtPrice: spec.compareAt,
-          // Untracked inventory is always purchasable; the one deliberately
-          // sold-out product is tracked and set to zero below.
-          inventoryItem: { tracked: Boolean(spec.soldOut) },
-          inventoryPolicy: 'DENY'
-        }
-      ]
+    put('custom', 'badge', 'single_line_text_field', spec.badge);
+    put('custom', 'benefit', 'single_line_text_field', spec.benefit);
+    if (spec.rating) {
+      put('reviews', 'rating', 'rating', JSON.stringify({
+        value: String(spec.rating), scale_min: '1.0', scale_max: '5.0'
+      }));
     }
-  );
-
-  if (spec.soldOut) {
-    const loc = await primaryLocation();
-    await gql(
-      `mutation Zero($input: InventorySetQuantitiesInput!) {
-        inventorySetQuantities(input: $input) {
-          inventoryAdjustmentGroup { createdAt }
-          userErrors { field message }
-        }
-      }`,
-      {
-        input: {
-          name: 'available',
-          reason: 'correction',
-          ignoreCompareQuantity: true,
-          quantities: [{ inventoryItemId: variant.inventoryItem.id, locationId: loc, quantity: 0 }]
-        }
-      }
-    );
+    put('reviews', 'rating_count', 'number_integer', spec.ratingCount);
   }
+  return fields;
 }
 
-let cachedLocation = null;
-async function primaryLocation() {
-  if (cachedLocation) return cachedLocation;
-  const data = await gql(`query { locations(first: 1) { nodes { id } } }`);
-  cachedLocation = data.locations.nodes[0].id;
-  return cachedLocation;
-}
+async function setProducts(specs, { existing, collectionId, idsByHandle, isCombo, locationId }) {
+  const ids = {};
+  if (DRY) {
+    specs.forEach((s) => log(`  ${s.handle}`));
+    return ids;
+  }
 
-async function attachMedia(product, spec) {
-  const data = await gql(
-    `query Media($id: ID!) { product(id: $id) { media(first: 10) { nodes { id } } } }`,
-    { id: product.id }
-  );
+  // Stage artwork first — only for products that do not already have media,
+  // so re-running the seed never stacks duplicate images.
+  const sources = {};
+  for (const spec of specs) {
+    const hasMedia = existing[spec.handle]?.media?.nodes?.length > 0;
+    if (spec.art && !hasMedia) sources[spec.handle] = await stageUpload(spec.art);
+  }
 
-  // Re-running the seed should not stack duplicate images on a product.
-  if (data.product.media.nodes.length > 0) return;
+  for (let i = 0; i < specs.length; i += 4) {
+    const chunk = specs.slice(i, i + 4);
+    const parts = chunk.map((_, j) =>
+      `s${j}: productSet(synchronous: true, input: $s${j}) {
+        product { id handle }
+        userErrors { code field message }
+      }`
+    );
+    const args = chunk.map((_, j) => `$s${j}: ProductSetInput!`);
+    const variables = {};
 
-  const resourceUrl = await stageUpload(spec.art);
-  await gql(
-    `mutation Media($productId: ID!, $media: [CreateMediaInput!]!) {
-      productCreateMedia(productId: $productId, media: $media) {
-        media { ... on MediaImage { id } }
-        mediaUserErrors { field message }
+    chunk.forEach((spec, j) => {
+      const variant = {
+        optionValues: [{ optionName: 'Title', name: 'Default Title' }],
+        price: spec.price,
+        compareAtPrice: spec.compareAt,
+        inventoryPolicy: 'DENY',
+        // Untracked inventory is always purchasable. The one deliberately
+        // sold-out product is tracked and stocked at zero.
+        inventoryItem: { tracked: Boolean(spec.soldOut) }
+      };
+      if (spec.soldOut) {
+        variant.inventoryQuantities = [{ locationId, name: 'available', quantity: 0 }];
       }
-    }`,
-    {
-      productId: product.id,
-      media: [
-        {
-          originalSource: resourceUrl,
-          mediaContentType: 'IMAGE',
+
+      const input = {
+        handle: spec.handle,
+        title: spec.title,
+        descriptionHtml: `<p>${spec.body}</p>`,
+        productType: spec.type || (isCombo ? 'Combo' : 'Homecare'),
+        vendor: 'Purelane',
+        tags: isCombo ? ['combo', 'bundle'] : ['homecare'],
+        status: 'ACTIVE',
+        productOptions: [{ name: 'Title', values: [{ name: 'Default Title' }] }],
+        variants: [variant],
+        metafields: metafieldsFor(spec, idsByHandle, isCombo)
+      };
+
+      if (collectionId) input.collections = [collectionId];
+      if (sources[spec.handle]) {
+        input.files = [{
+          originalSource: sources[spec.handle],
+          contentType: 'IMAGE',
           alt: `${spec.title} — Purelane`
-        }
-      ]
-    }
-  );
-}
-
-async function setProductMetafields(product, fields) {
-  const metafields = fields.filter((f) => f.value !== undefined && f.value !== null && f.value !== '');
-  if (!metafields.length || DRY) return;
-
-  await gql(
-    `mutation Set($metafields: [MetafieldsSetInput!]!) {
-      metafieldsSet(metafields: $metafields) {
-        metafields { id }
-        userErrors { field message }
+        }];
       }
-    }`,
-    { metafields: metafields.map((f) => ({ ...f, ownerId: product.id })) }
-  );
+
+      variables[`s${j}`] = input;
+    });
+
+    const data = await gql(`mutation Set(${args.join(', ')}) { ${parts.join('\n')} }`, variables);
+    for (const value of Object.values(data)) {
+      const p = value?.product;
+      if (p) {
+        ids[p.handle] = p.id;
+        log(`  ${p.handle}`);
+      }
+    }
+  }
+
+  return ids;
 }
 
 /* ------------------------------------------------------------------ */
-/* Collections, reviews, publication                                    */
+/* Reviews + publication                                               */
 /* ------------------------------------------------------------------ */
 
-async function upsertCollection(spec, idsByHandle) {
-  log(`  collection ${spec.handle}`);
-  if (DRY) return null;
-
-  const found = await gql(
-    `query Find($q: String!) { collections(first: 1, query: $q) { nodes { id } } }`,
-    { q: `handle:${spec.handle}` }
-  );
-
-  let id = found.collections.nodes[0]?.id;
-
-  if (!id) {
-    const data = await gql(
-      `mutation Create($input: CollectionInput!) {
-        collectionCreate(input: $input) { collection { id } userErrors { field message } }
-      }`,
-      {
-        input: {
-          handle: spec.handle,
-          title: spec.title,
-          descriptionHtml: `<p>${spec.description}</p>`,
-          sortOrder: 'MANUAL'
-        }
-      }
-    );
-    id = data.collectionCreate.collection.id;
+async function upsertReviews(specs, idsByHandle) {
+  log('\nReviews');
+  if (DRY) {
+    specs.forEach((s) => log(`  ${s.handle}`));
+    return;
   }
 
-  const productIds = spec.products.map((h) => idsByHandle[h]).filter(Boolean);
-  await gql(
-    `mutation Add($id: ID!, $productIds: [ID!]!) {
-      collectionAddProducts(id: $id, productIds: $productIds) {
-        collection { id }
-        userErrors { field message }
-      }
-    }`,
-    { id, productIds }
+  const parts = specs.map((_, i) =>
+    `r${i}: metaobjectUpsert(handle: $h${i}, metaobject: $o${i}) {
+      metaobject { handle }
+      userErrors { code field message }
+    }`
   );
+  const args = specs.flatMap((_, i) => [`$h${i}: MetaobjectHandleInput!`, `$o${i}: MetaobjectUpsertInput!`]);
+  const variables = {};
 
-  // Manual sort order only takes effect once the positions are stated.
-  await gql(
-    `mutation Reorder($id: ID!, $moves: [MoveInput!]!) {
-      collectionReorderProducts(id: $id, moves: $moves) {
-        job { id }
-        userErrors { field message }
-      }
-    }`,
-    {
-      id,
-      moves: productIds.map((pid, index) => ({ id: pid, newPosition: String(index) }))
-    }
-  );
+  specs.forEach((spec, i) => {
+    const fields = [
+      { key: 'headline', value: spec.headline },
+      { key: 'body', value: spec.body },
+      { key: 'author', value: spec.author },
+      { key: 'rating', value: String(spec.rating) },
+      { key: 'verified', value: String(Boolean(spec.verified)) }
+    ];
+    if (idsByHandle[spec.product]) fields.push({ key: 'product', value: idsByHandle[spec.product] });
 
-  return id;
-}
+    variables[`h${i}`] = { type: 'purelane_review', handle: spec.handle };
+    variables[`o${i}`] = { fields, capabilities: { publishable: { status: 'ACTIVE' } } };
+  });
 
-async function upsertReview(spec, idsByHandle) {
-  log(`  review ${spec.handle}`);
-  if (DRY) return;
-
-  const fields = [
-    { key: 'headline', value: spec.headline },
-    { key: 'body', value: spec.body },
-    { key: 'author', value: spec.author },
-    { key: 'rating', value: String(spec.rating) },
-    { key: 'verified', value: String(Boolean(spec.verified)) }
-  ];
-
-  if (idsByHandle[spec.product]) {
-    fields.push({ key: 'product', value: idsByHandle[spec.product] });
+  const data = await gql(`mutation Reviews(${args.join(', ')}) { ${parts.join('\n')} }`, variables);
+  for (const value of Object.values(data)) {
+    if (value?.metaobject) log(`  ${value.metaobject.handle}`);
   }
-
-  await gql(
-    `mutation Upsert($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
-      metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
-        metaobject { id handle }
-        userErrors { field message }
-      }
-    }`,
-    {
-      handle: { type: 'purelane_review', handle: spec.handle },
-      metaobject: { fields, capabilities: { publishable: { status: 'ACTIVE' } } }
-    }
-  );
 }
 
 async function publishAll(ids) {
-  const data = await gql(
-    `query { publications(first: 10) { nodes { id name } } }`
-  );
-  const online = data.publications.nodes.find((p) => p.name === 'Online Store');
-  if (!online) return;
+  log('\nPublishing to Online Store');
+  if (DRY) return;
 
-  for (const id of ids) {
-    await gql(
-      `mutation Publish($id: ID!, $input: [PublicationInput!]!) {
-        publishablePublish(id: $id, input: $input) {
-          userErrors { field message }
-        }
-      }`,
-      { id, input: [{ publicationId: online.id }] },
-      { tolerate: ['ALREADY_PUBLISHED'] }
-    );
+  const pubs = await gql(`query { publications(first: 10) { nodes { id name } } }`);
+  const online = pubs.publications.nodes.find((p) => p.name === 'Online Store');
+  if (!online) {
+    log('  Online Store publication not found — skipped');
+    return;
   }
+
+  for (let i = 0; i < ids.length; i += 10) {
+    const chunk = ids.slice(i, i + 10);
+    const parts = chunk.map((_, j) =>
+      `p${j}: publishablePublish(id: $i${j}, input: $in) { userErrors { field message } }`
+    );
+    const args = chunk.map((_, j) => `$i${j}: ID!`).concat('$in: [PublicationInput!]!');
+    const variables = { in: [{ publicationId: online.id }] };
+    chunk.forEach((id, j) => { variables[`i${j}`] = id; });
+
+    await gql(`mutation Pub(${args.join(', ')}) { ${parts.join('\n')} }`, variables);
+  }
+  log(`  ${ids.length} resources published`);
 }
 
 /* ------------------------------------------------------------------ */
 
-function log(msg) {
-  console.log(msg);
-}
-
 async function main() {
   const seed = JSON.parse(await readFile(path.resolve('scripts/seed-data.json'), 'utf8'));
+  tmp = await mkdtemp(path.join(tmpdir(), 'purelane-seed-'));
 
   console.log(`\nPurelane seed → ${STORE}${DRY ? ' (dry run)' : ''}\n`);
 
-  console.log('Definitions');
   await ensureMetafieldDefinitions();
   await ensureReviewDefinition();
 
-  console.log('\nProducts');
-  const idsByHandle = {};
-  for (const spec of seed.products) {
-    const product = await upsertProduct(spec);
-    if (!product) continue;
-    idsByHandle[spec.handle] = product.id;
+  const locations = DRY ? null : await gql(`query { locations(first: 1) { nodes { id } } }`);
+  const locationId = locations?.locations?.nodes?.[0]?.id;
 
-    await setProductMetafields(product, [
-      { namespace: 'custom', key: 'badge', type: 'single_line_text_field', value: spec.badge },
-      { namespace: 'custom', key: 'benefit', type: 'single_line_text_field', value: spec.benefit },
-      {
-        namespace: 'reviews',
-        key: 'rating',
-        type: 'rating',
-        value: JSON.stringify({ value: String(spec.rating), scale_min: '1.0', scale_max: '5.0' })
-      },
-      { namespace: 'reviews', key: 'rating_count', type: 'number_integer', value: String(spec.ratingCount) }
-    ]);
-  }
+  const collectionIds = await ensureCollections(seed.collections);
+  const bestsellers = seed.collections.find((c) => c.products.some((h) => h.startsWith('purelane-') && !h.includes('combo')));
 
-  console.log('\nCombos');
-  for (const spec of seed.combos) {
-    const product = await upsertProduct(spec, { isCombo: true });
-    if (!product) continue;
-    idsByHandle[spec.handle] = product.id;
+  const allHandles = [...seed.products, ...seed.combos].map((s) => s.handle);
+  const existing = DRY ? {} : await lookupProducts(allHandles);
 
-    await setProductMetafields(product, [
-      { namespace: 'custom', key: 'flag', type: 'single_line_text_field', value: spec.flag },
-      { namespace: 'custom', key: 'fine_print', type: 'single_line_text_field', value: spec.finePrint },
-      { namespace: 'custom', key: 'blurb', type: 'multi_line_text_field', value: spec.body },
-      {
-        namespace: 'custom',
-        key: 'combo_items',
-        type: 'list.product_reference',
-        value: JSON.stringify(spec.items.map((h) => idsByHandle[h]).filter(Boolean))
-      }
-    ]);
-  }
+  log('\nProducts');
+  const idsByHandle = await setProducts(seed.products, {
+    existing,
+    collectionId: collectionIds['bestsellers'],
+    idsByHandle: {},
+    isCombo: false,
+    locationId
+  });
 
-  console.log('\nCollections');
-  const collectionIds = [];
-  for (const spec of seed.collections) {
-    const id = await upsertCollection(spec, idsByHandle);
-    if (id) collectionIds.push(id);
-  }
+  log('\nCombos');
+  const comboIds = await setProducts(seed.combos, {
+    existing,
+    collectionId: collectionIds['combos'],
+    idsByHandle,
+    isCombo: true,
+    locationId
+  });
 
-  console.log('\nReviews');
-  for (const spec of seed.reviews) {
-    await upsertReview(spec, idsByHandle);
-  }
+  Object.assign(idsByHandle, comboIds);
 
-  if (!DRY) {
-    console.log('\nPublishing to Online Store');
-    await publishAll([...Object.values(idsByHandle), ...collectionIds]);
-  }
+  await upsertReviews(seed.reviews, idsByHandle);
+  await publishAll([...Object.values(idsByHandle), ...Object.values(collectionIds)]);
 
-  console.log(`\nDone. ${calls} API calls.`);
-  console.log('\nHandles for the theme editor:');
+  console.log(`\nDone in ${calls} API calls.`);
+  console.log('\nUse these in the theme editor:');
   console.log('  Shop grid collection : bestsellers');
   console.log('  Combos collection    : combos');
   for (const combo of seed.combos.filter((c) => c.tier)) {
-    console.log(`  Bundle tier "${combo.tier}": ${combo.handle}`);
+    console.log(`  Bundle tier "${combo.tier}" : ${combo.handle}`);
   }
 }
 
-main().catch((err) => {
-  console.error(`\nFailed: ${err.message}`);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error(`\nFailed: ${err.message}`);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    if (tmp) await rm(tmp, { recursive: true, force: true });
+  });

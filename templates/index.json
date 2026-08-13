@@ -31,21 +31,30 @@
           "type": "slide",
           "settings": {
             "label": "Single bottle",
-            "saving_style": "percent"
+            "saving_style": "percent",
+            "product_1": "purelane-kitchen-cleaner",
+            "price_product": "purelane-kitchen-cleaner"
           }
         },
         "slide_two": {
           "type": "slide",
           "settings": {
             "label": "Any 2 products",
-            "saving_style": "amount"
+            "saving_style": "amount",
+            "product_1": "purelane-tap-cleaner",
+            "product_2": "purelane-kitchen-cleaner",
+            "price_product": "purelane-starter-duo"
           }
         },
         "slide_three": {
           "type": "slide",
           "settings": {
             "label": "Any 3 products",
-            "saving_style": "amount"
+            "saving_style": "amount",
+            "product_1": "purelane-tap-cleaner",
+            "product_2": "purelane-metal-cleaner",
+            "product_3": "purelane-kitchen-cleaner",
+            "price_product": "purelane-kitchen-essentials"
           }
         }
       },
@@ -79,7 +88,8 @@
         "reach_summary": "Loved by 12 lakh+ homes",
         "speed": 52,
         "anchor": "reviews",
-        "scene": "1"
+        "scene": "1",
+        "reviews": []
       }
     },
     "purelane_combos": {
@@ -93,7 +103,8 @@
         "swipe_hint": "Swipe for more combos",
         "rail_note": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay.",
         "anchor": "combos",
-        "scene": "3"
+        "scene": "3",
+        "collection": "combos"
       }
     },
     "purelane_bundles": {
@@ -106,7 +117,8 @@
             "quantity": 0,
             "perks": "Pick any two products\nFree shipping across India",
             "highlight": false,
-            "cta_label": "Build this box"
+            "cta_label": "Build this box",
+            "bundle_product": "purelane-starter-duo"
           }
         },
         "tier_popular": {
@@ -116,7 +128,8 @@
             "quantity": 0,
             "perks": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
             "highlight": true,
-            "cta_label": "Build this box"
+            "cta_label": "Build this box",
+            "bundle_product": "purelane-kitchen-essentials"
           }
         },
         "tier_home": {
@@ -126,11 +139,16 @@
             "quantity": 0,
             "perks": "Pick any five products\nEvery room in one order\nFree shipping across India",
             "highlight": false,
-            "cta_label": "Build this box"
+            "cta_label": "Build this box",
+            "bundle_product": "purelane-whole-home-box"
           }
         }
       },
-      "block_order": ["tier_starter", "tier_popular", "tier_home"],
+      "block_order": [
+        "tier_starter",
+        "tier_popular",
+        "tier_home"
+      ],
       "settings": {
         "kicker": "Build your bundle",
         "title": "One box. Every room.",
@@ -148,7 +166,8 @@
         "show_rating": true,
         "show_vendor": false,
         "anchor": "shop",
-        "scene": "3"
+        "scene": "3",
+        "collection": "bestsellers"
       }
     }
   },

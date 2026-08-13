@@ -21,7 +21,7 @@
       assign media_priority = 'high'
     endif
   -%}
-  <span class="hp {{ position }} d{{ slot }}">
+  <span class="hp {{ position }} hp-{{ slot }}">
     {% render 'purelane-product-media',
       product: product,
       loading: media_loading,
