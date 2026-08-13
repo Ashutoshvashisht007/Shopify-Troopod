@@ -64,31 +64,33 @@ shopify theme check
 
 ## Rebuilding the store data
 
-The whole catalogue — metafield definitions, the review metaobject and its
-entries, products (including the three deliberate edge cases), product media,
-collections and combo products — is reproducible from one command:
+The whole store — metafield definitions, the review metaobject and its entries,
+products (including the three deliberate edge cases), product media,
+collections, combo products and the four navigation menus the header and footer
+read — is reproducible from one command:
 
 ```bash
 shopify store auth -s purelane-assignment-lyw1aoer.myshopify.com \
-  --scopes "write_products,read_products,write_metaobject_definitions,read_metaobject_definitions,write_metaobjects,read_metaobjects,write_files,read_files,write_publications,read_publications,write_inventory,read_inventory,read_locations"
+  --scopes "write_products,read_products,write_metaobject_definitions,read_metaobject_definitions,write_metaobjects,read_metaobjects,write_files,read_files,write_publications,read_publications,write_inventory,read_inventory,read_locations,read_online_store_navigation,write_online_store_navigation"
 
 node scripts/seed.mjs          # --dry to preview
 ```
 
 Seeding goes through `shopify store execute`, so there is **no Admin API token**
 to create, paste, rotate or leak — the CLI's own store session is the only
-credential. The script is idempotent (`productSet` upserts by handle,
-`metaobjectUpsert` by handle, media only attached to products that have none)
-and completes in ~21 API calls.
+credential. The script is idempotent — `productSet` and `menuUpdate` upsert by
+handle, `metaobjectUpsert` by handle, and media is only attached to products
+that have none — so running it twice changes nothing the second time. It
+completes in ~26 API calls.
+
+Menus are create-or-update by handle rather than blind create, because
+`menuCreate` does not fail on a taken handle: it silently appends a suffix. A
+naive second run leaves you with a `footer-shop-1` and a header still reading
+the original, now-empty `footer-shop`.
 
 Catalogue lives in [`scripts/seed-data.json`](scripts/seed-data.json); product
 artwork in `scripts/art/` — decoded from the prototype's own base64 CSS
 variables and rasterised, so the store uses the artwork the design specifies.
-
-**Not covered by the script:** the four navigation menus the header and footer
-read (`main-menu`, `footer-shop`, `footer-about`, `footer-policies`). They were
-created directly against the Admin API and exist on the dev store; folding them
-into `seed.mjs` is a small addition still on the list.
 
 ## Store settings this build depends on
 

@@ -145,7 +145,11 @@
       "compareAt": "897.00",
       "flag": "Most popular",
       "finePrint": "Inclusive of all taxes · COD available",
-      "items": ["purelane-kitchen-cleaner", "purelane-dishwash-gel", "purelane-tap-cleaner"],
+      "items": [
+        "purelane-kitchen-cleaner",
+        "purelane-dishwash-gel",
+        "purelane-tap-cleaner"
+      ],
       "body": "Foaming Kitchen Cleaner, Dishwash Gel and Tap Cleaner. Everything for a sparkling kitchen, no need to pick separately.",
       "tier": "popular"
     },
@@ -156,7 +160,10 @@
       "price": "349.00",
       "compareAt": "598.00",
       "finePrint": "Inclusive of all taxes · COD available",
-      "items": ["purelane-kitchen-cleaner", "purelane-tap-cleaner"],
+      "items": [
+        "purelane-kitchen-cleaner",
+        "purelane-tap-cleaner"
+      ],
       "body": "The two bottles most people buy first. Kitchen surfaces and bathroom taps, covered.",
       "tier": "starter"
     },
@@ -185,7 +192,11 @@
       "price": "499.00",
       "compareAt": "807.00",
       "finePrint": "Inclusive of all taxes · COD available",
-      "items": ["purelane-toilet-cleaner", "purelane-tap-cleaner", "purelane-liquid-handwash"],
+      "items": [
+        "purelane-toilet-cleaner",
+        "purelane-tap-cleaner",
+        "purelane-liquid-handwash"
+      ],
       "body": "Toilet cleaner, tap and limescale remover and the foaming handwash. A bathroom that stops smelling like a bathroom."
     },
     {
@@ -195,7 +206,10 @@
       "price": "399.00",
       "compareAt": "688.00",
       "finePrint": "Inclusive of all taxes · COD available",
-      "items": ["purelane-laundry-detergent", "purelane-washing-machine-cleaner"],
+      "items": [
+        "purelane-laundry-detergent",
+        "purelane-washing-machine-cleaner"
+      ],
       "body": "Detergent plus the descaler that keeps the machine it goes into clean. Clothes come out smelling of nothing at all."
     }
   ],
@@ -283,6 +297,127 @@
         "purelane-whole-home-box",
         "purelane-bathroom-reset",
         "purelane-laundry-care-duo"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "handle": "main-menu",
+      "title": "Main menu",
+      "comment": "Read by the Purelane header. In-page anchors match each section's anchor setting.",
+      "items": [
+        {
+          "title": "Home",
+          "type": "FRONTPAGE"
+        },
+        {
+          "title": "Ingredients",
+          "type": "HTTP",
+          "url": "/#ingredients"
+        },
+        {
+          "title": "How it works",
+          "type": "HTTP",
+          "url": "/#how"
+        },
+        {
+          "title": "Shop",
+          "type": "HTTP",
+          "url": "/#shop"
+        },
+        {
+          "title": "Bundles",
+          "type": "HTTP",
+          "url": "/#bundles"
+        }
+      ]
+    },
+    {
+      "handle": "footer-shop",
+      "title": "Footer shop",
+      "items": [
+        {
+          "title": "Bestsellers",
+          "type": "HTTP",
+          "url": "/collections/bestsellers"
+        },
+        {
+          "title": "Combos",
+          "type": "HTTP",
+          "url": "/collections/combos"
+        },
+        {
+          "title": "Kitchen",
+          "type": "HTTP",
+          "url": "/#shop"
+        },
+        {
+          "title": "Laundry",
+          "type": "HTTP",
+          "url": "/#shop"
+        },
+        {
+          "title": "Home",
+          "type": "HTTP",
+          "url": "/#shop"
+        },
+        {
+          "title": "Starter kits",
+          "type": "HTTP",
+          "url": "/#bundles"
+        }
+      ]
+    },
+    {
+      "handle": "footer-about",
+      "title": "Footer about",
+      "items": [
+        {
+          "title": "How it works",
+          "type": "HTTP",
+          "url": "/#how"
+        },
+        {
+          "title": "Sustainability",
+          "type": "HTTP",
+          "url": "/#ingredients"
+        },
+        {
+          "title": "FAQs",
+          "type": "HTTP",
+          "url": "/#proof"
+        },
+        {
+          "title": "Reviews",
+          "type": "HTTP",
+          "url": "/#reviews"
+        }
+      ]
+    },
+    {
+      "handle": "footer-policies",
+      "title": "Footer policies",
+      "items": [
+        {
+          "title": "Privacy",
+          "type": "HTTP",
+          "url": "/policies/privacy-policy"
+        },
+        {
+          "title": "Terms",
+          "type": "HTTP",
+          "url": "/policies/terms-of-service"
+        },
+        {
+          "title": "Refunds",
+          "type": "HTTP",
+          "url": "/policies/refund-policy"
+        },
+        {
+          "title": "Contact",
+          "type": "HTTP",
+          "url": "/pages/contact"
+        }
       ]
     }
   ]

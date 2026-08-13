@@ -2,8 +2,9 @@
 /**
  * Seeds the Purelane dev store from scripts/seed-data.json: metafield
  * definitions, the review metaobject definition and its entries, collections,
- * products (including the three deliberate edge cases), product media and the
- * combo products the homepage sections read.
+ * products (including the three deliberate edge cases), product media, the
+ * combo products the homepage sections read, and the navigation menus the
+ * header and footer read.
  *
  * Usage:
  *   shopify store auth -s <store> --scopes "<scopes>"   # once, see README
@@ -440,6 +441,66 @@ async function setProducts(specs, { existing, collectionId, idsByHandle, isCombo
 }
 
 /* ------------------------------------------------------------------ */
+/* Navigation menus                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The header and footer read real Shopify menus rather than hardcoded links,
+ * so the store needs them to exist.
+ *
+ * Create-or-update by handle, never blind create: menuCreate does not fail on a
+ * taken handle, it silently appends a suffix. A second run of a naive version
+ * of this leaves you with `footer-shop-1` and a header that still reads the
+ * empty `footer-shop`.
+ */
+async function ensureMenus(specs) {
+  log('\nMenus');
+  if (DRY) {
+    specs.forEach((m) => log(`  ${m.handle}`));
+    return;
+  }
+
+  const existing = await gql(`query { menus(first: 50) { nodes { id handle } } }`);
+  const byHandle = {};
+  for (const node of existing.menus.nodes) byHandle[node.handle] = node.id;
+
+  for (const spec of specs) {
+    const items = spec.items.map((item) => ({
+      title: item.title,
+      type: item.type,
+      url: item.url,
+      tags: []
+    }));
+
+    const id = byHandle[spec.handle];
+
+    if (id) {
+      await gql(
+        `mutation Update($id: ID!, $title: String!, $handle: String!, $items: [MenuItemUpdateInput!]!) {
+          menuUpdate(id: $id, title: $title, handle: $handle, items: $items) {
+            menu { handle }
+            userErrors { field message }
+          }
+        }`,
+        { id, title: spec.title, handle: spec.handle, items }
+      );
+      log(`  update ${spec.handle} (${items.length} items)`);
+    } else {
+      await gql(
+        `mutation Create($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {
+          menuCreate(title: $title, handle: $handle, items: $items) {
+            menu { handle }
+            userErrors { field message }
+          }
+        }`,
+        { title: spec.title, handle: spec.handle, items }
+      );
+      log(`  create ${spec.handle} (${items.length} items)`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Reviews + publication                                               */
 /* ------------------------------------------------------------------ */
 
@@ -544,10 +605,12 @@ async function main() {
 
   Object.assign(idsByHandle, comboIds);
 
+  await ensureMenus(seed.menus || []);
   await upsertReviews(seed.reviews, idsByHandle);
   await publishAll([...Object.values(idsByHandle), ...Object.values(collectionIds)]);
 
   console.log(`\nDone in ${calls} API calls.`);
+  console.log('\nMenus: ' + (seed.menus || []).map((m) => m.handle).join(', '));
   console.log('\nUse these in the theme editor:');
   console.log('  Shop grid collection : bestsellers');
   console.log('  Combos collection    : combos');

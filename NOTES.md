@@ -201,6 +201,13 @@ Two decisions worth calling out:
 custom key: the theme now reads exactly what Judge.me, Loox and Okendo write
 to, so a review app can be installed later with no template change.
 
+**Navigation is real menus.** The header and footer read `main-menu`,
+`footer-shop`, `footer-about` and `footer-policies`, all created by the seed
+script, so a merchant reorders the nav in Navigation rather than in the theme.
+Menus are create-or-update by handle: `menuCreate` does not fail on a taken
+handle, it quietly appends a suffix, so a blind create on the second run leaves
+a `footer-shop-1` and a header still pointing at the empty original.
+
 **Combos and bundle tiers are real products.** A combo has its own price,
 compare-at price, inventory, product page and Add to cart. Its contents come
 from `custom.combo_items`, so the bottles on the card *are* the bundle, the
@@ -297,11 +304,6 @@ mutations there is none for shop currency and none for currency formatting, so
 both are Settings → Store details changes. The alternative — hardcoding `₹` in
 Liquid — would mean abandoning the platform's money filter, which is worse than
 two settings changes on a store that is set up once.
-
-**Navigation menus are not in the seed script.** `main-menu`, `footer-shop`,
-`footer-about` and `footer-policies` were created directly against the Admin
-API. They exist on the dev store, but `scripts/seed.mjs` does not yet recreate
-them, so the repo is not quite a one-command rebuild of the whole store.
 
 **The fold** is now correct: the Purelane header is `position: fixed` and
 overlaps the `100svh` hero exactly as the prototype's does, so the CTAs land
