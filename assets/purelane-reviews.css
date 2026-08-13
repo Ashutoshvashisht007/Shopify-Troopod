@@ -35,7 +35,7 @@
 }
 
 .purelane-reviews .revhead .st {
-  color: var(--accent);
+  color: var(--leaf-lt);
   font-size: 12px;
   letter-spacing: 0.16em;
 }
@@ -74,7 +74,7 @@
 }
 
 .purelane-reviews .rcard .st {
-  color: var(--accent);
+  color: var(--leaf-lt);
   font-size: 10.5px;
   letter-spacing: 0.2em;
   margin-bottom: 9px;
@@ -108,12 +108,12 @@
   color: var(--paper-3);
 }
 
-.purelane-reviews .rcard .who b { color: var(--surface); font-weight: 700; }
+.purelane-reviews .rcard .who b { color: var(--teal-ink); font-weight: 700; }
 
 .purelane-reviews .rcard .who svg {
   width: 12px;
   height: 12px;
-  color: var(--accent);
+  color: var(--leaf);
   flex: 0 0 auto;
 }
 
@@ -130,8 +130,8 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--paper-2);
-  background: rgba(23, 16, 43, 0.66);
-  border: 1px solid rgba(236, 230, 247, 0.22);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(75, 58, 143, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   /* Visible on hover/focus so it never competes with the design, but always

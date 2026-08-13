@@ -286,8 +286,16 @@
       merchant can turn the whole look off without touching code — and so the
       two 40 KB font files are not paid for by a store that isn't using them.
     {%- endcomment -%}
+    {%- comment -%}
+      purelane-base.css is loaded once here rather than by each section. Five
+      sections each emitting it meant five stylesheet copies, and the last one
+      parsed won every specificity tie against the section CSS that preceded it
+      — which is how .purelane .glass-2 ended up overriding the hero's
+      absolutely-positioned promise rail. One copy, always before section CSS.
+    {%- endcomment -%}
     {%- if settings.purelane_enabled -%}
       {% render 'purelane-fonts' %}
+      {{ 'purelane-base.css' | asset_url | stylesheet_tag }}
       {{ 'purelane-scenes.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
 

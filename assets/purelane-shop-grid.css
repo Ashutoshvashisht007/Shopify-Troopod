@@ -43,12 +43,13 @@
   place-items: center;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(236, 230, 247, 0.12), rgba(75, 58, 143, 0.2));
-  border: 1px solid rgba(236, 230, 247, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(236, 230, 247, 0.42));
+  border: 1px solid rgba(75, 58, 143, 0.1);
 }
 
 .purelane .card .shot img {
   height: 122px;
+  filter: drop-shadow(0 8px 13px rgba(0, 74, 66, 0.13));
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -65,14 +66,14 @@
   text-transform: uppercase;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(23, 16, 43, 0.6);
-  border: 1px solid rgba(240, 160, 60, 0.32);
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--leaf);
 }
 
 /* Sold out is a state, not a promotion — it should not read as a sale badge. */
 .purelane .card .pill-out {
-  border-color: rgba(236, 230, 247, 0.32);
+  border-color: rgba(75, 58, 143, 0.26);
   color: var(--paper-2);
 }
 
@@ -162,9 +163,9 @@
   padding: 12px;
   text-align: center;
   border-radius: 12px;
-  background: rgba(236, 230, 247, 0.06);
-  border: 1px dashed rgba(236, 230, 247, 0.26);
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(75, 58, 143, 0.26);
+  color: var(--leaf);
 }
 
 .purelane .purelane-media-empty svg { width: 22px; height: 22px; }
@@ -188,7 +189,7 @@
   padding: 40px 18px;
   color: var(--paper-3);
   font-size: 13px;
-  border: 1px dashed rgba(236, 230, 247, 0.24);
+  border: 1px dashed rgba(75, 58, 143, 0.24);
   border-radius: var(--r-sm);
 }
 

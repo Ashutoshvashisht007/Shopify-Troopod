@@ -4,31 +4,57 @@
    Purelane section builds on. Values are lifted verbatim from the prototype
    (_prototype/purelane-homepage.html) so the rendered output is identical.
 
+   Which values, though, needs saying. The prototype ships TWO complete
+   palettes: a dark one in the first <style> block, and a second block headed
+   "VERSION 2 - BRAND COLOURS (light)" that overrides it. V2 is what actually
+   renders — pale mint ground, dark ink, teal buttons — so V2 is what is here,
+   folded down to a single set of tokens. The dark V1 declarations are dead
+   code and are not carried over. See NOTES.md.
+
    Scoped to .purelane rather than :root/body so nothing leaks into the rest
    of the Dawn theme (product pages, cart, search still render as stock Dawn).
    ========================================================================== */
 
-.purelane {
-  --ink: #17102b;
-  --deep: #241a3d;
+/* Tokens and layout are deliberately separate rules. The scene backdrop needs
+   the palette but has to keep its own position:fixed — with both in a single
+   .purelane rule, whichever stylesheet loaded last won and the backdrop
+   collapsed to a 0px-tall relative box. */
+.purelane,
+.purelane-scenes {
+  --ink: #f4f0fb;
+  --deep: #e2daf3;
   --brand: #4b3a8f;
   --brand-lt: #6b55b8;
-  --paper: #ece6f7;
-  --paper-2: rgba(236, 230, 247, 0.74);
-  --paper-3: rgba(236, 230, 247, 0.52);
-  --accent: #f0a03c;
+  --paper: #241a3d;
+  --paper-2: rgba(36, 26, 61, 0.78);
+  --paper-3: rgba(36, 26, 61, 0.56);
+  --accent: #b8701c;
   --accent-2: #c9761d;
-  --surface: #faf7fd;
-  --g-bg: linear-gradient(158deg, rgba(236, 230, 247, 0.15), rgba(75, 58, 143, 0.2) 58%, rgba(23, 16, 43, 0.28));
-  --g-line: rgba(236, 230, 247, 0.22);
-  --g-shadow: 0 26px 74px rgba(18, 12, 34, 0.44);
-  --g-inset: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --surface: #17102b;
+
+  /* V2 leans on four more colours that the prototype repeated as literals
+     30+ times across both style blocks and never gave a name. Naming them is
+     the difference between a merchant-safe palette and a find-and-replace. */
+  --leaf: #4f7d10;
+  --leaf-lt: #7a9c1e;
+  --teal: #00706a;
+  --teal-dk: #004b46;
+  --teal-ink: #01423b;
+  --line: rgba(75, 58, 143, 0.16);
+
+  --g-bg: linear-gradient(158deg, rgba(255, 255, 255, 0.8), rgba(236, 230, 247, 0.56) 58%, rgba(222, 212, 240, 0.5));
+  --g-line: rgba(75, 58, 143, 0.16);
+  --g-shadow: 0 22px 54px rgba(58, 44, 112, 0.13);
+  --g-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --r: 26px;
   --r-sm: 16px;
   --maxw: 1180px;
   --sec-y: 34px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 
+/* Sections sit above the fixed backdrop (which is z-index 0). */
+.purelane {
   position: relative;
   z-index: 2;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -69,7 +95,7 @@
 }
 
 .purelane :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--leaf);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -143,7 +169,7 @@
 .purelane .panel-head .d2 { margin-bottom: 12px; }
 .purelane .panel-head .rule { margin: 0 auto; justify-content: center; max-width: 240px; }
 .purelane .panel-head .rule i:first-child {
-  background: linear-gradient(90deg, transparent, rgba(236, 230, 247, 0.44));
+  background: linear-gradient(90deg, transparent, rgba(75, 58, 143, 0.34));
 }
 .purelane .panel-head .lede { margin: 14px auto 0; }
 
@@ -158,7 +184,7 @@
 .purelane .rule i {
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, rgba(236, 230, 247, 0.44), transparent);
+  background: linear-gradient(90deg, rgba(75, 58, 143, 0.34), transparent);
 }
 
 .purelane .rule svg {
@@ -186,16 +212,16 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 72%, rgba(240, 160, 60, 0.07));
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.55), transparent 32%, transparent 74%, rgba(201, 118, 29, 0.06));
 }
 
 .purelane .glass-2 {
-  background: linear-gradient(158deg, rgba(236, 230, 247, 0.1), rgba(0, 48, 46, 0.22));
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.66), rgba(236, 230, 247, 0.44));
   backdrop-filter: blur(18px) saturate(135%);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid rgba(236, 230, 247, 0.16);
+  border: 1px solid rgba(75, 58, 143, 0.13);
   border-radius: var(--r);
-  box-shadow: 0 18px 48px rgba(18, 12, 34, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 38px rgba(58, 44, 112, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.86);
   position: relative;
   overflow: hidden;
 }
@@ -230,26 +256,26 @@
 .purelane .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
 
 .purelane .btn-primary {
-  background: linear-gradient(135deg, var(--accent-2), #5d8d1c);
-  color: #08211a;
-  box-shadow: 0 12px 30px rgba(201, 118, 29, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  background: linear-gradient(135deg, var(--teal), var(--teal-dk));
+  color: #f4fdf6;
+  box-shadow: 0 12px 26px rgba(0, 80, 74, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .purelane .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(201, 118, 29, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 18px 36px rgba(0, 80, 74, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .purelane .btn-ghost {
-  background: rgba(236, 230, 247, 0.1);
-  border: 1px solid rgba(236, 230, 247, 0.3);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(75, 58, 143, 0.22);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: var(--surface);
+  color: var(--teal-ink);
 }
 
 .purelane .btn-ghost:hover {
-  background: rgba(236, 230, 247, 0.18);
+  background: rgba(255, 255, 255, 0.9);
   transform: translateY(-2px);
 }
 

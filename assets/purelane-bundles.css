@@ -37,8 +37,8 @@
 }
 
 .purelane-bundles .tier.best {
-  border-color: rgba(240, 160, 60, 0.44);
-  box-shadow: 0 26px 74px rgba(18, 12, 34, 0.44), 0 0 0 1px rgba(240, 160, 60, 0.2), var(--g-inset);
+  border-color: rgba(201, 118, 29, 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(201, 118, 29, 0.24), var(--g-inset);
 }
 
 .purelane-bundles .tier .tag {
@@ -51,9 +51,9 @@
   padding: 5px 11px;
   border-radius: 999px;
   margin-bottom: 14px;
-  background: rgba(240, 160, 60, 0.18);
-  border: 1px solid rgba(240, 160, 60, 0.34);
-  color: var(--accent);
+  background: rgba(201, 118, 29, 0.14);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--leaf);
 }
 
 /* ---------- PRODUCT ROW ---------- */
@@ -66,15 +66,15 @@
   margin: -4px 0 16px;
   padding: 8px 6px;
   border-radius: 14px;
-  background: linear-gradient(162deg, rgba(236, 230, 247, 0.1), rgba(75, 58, 143, 0.12));
-  border: 1px solid rgba(236, 230, 247, 0.12);
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.54), rgba(236, 230, 247, 0.34));
+  border: 1px solid rgba(75, 58, 143, 0.11);
 }
 
 .purelane-bundles .tierpix img {
   height: 62px;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 8px 12px rgba(1, 24, 22, 0.5));
+  filter: drop-shadow(0 5px 8px rgba(0, 74, 66, 0.13));
 }
 
 .purelane-bundles .tierpix .purelane-media-empty {
@@ -148,7 +148,7 @@
 .purelane-bundles .tier li svg {
   width: 14px;
   height: 14px;
-  color: var(--accent);
+  color: var(--leaf);
   flex: 0 0 auto;
   margin-top: 4px;
 }
