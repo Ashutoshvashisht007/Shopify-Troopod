@@ -92,7 +92,14 @@
   overflow-wrap: anywhere;
 }
 
-.purelane .card-title a { display: block; }
+/* A single-line title link is ~16px tall, under the 24px minimum target size.
+   The padding grows the hit area and the equal negative margin keeps the
+   layout pixel-identical. */
+.purelane .card-title a {
+  display: block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
 
 .purelane .card-vendor {
   font-size: 10.5px;

@@ -297,6 +297,14 @@
       {% render 'purelane-fonts' %}
       {{ 'purelane-base.css' | asset_url | stylesheet_tag }}
       {{ 'purelane-scenes.css' | asset_url | stylesheet_tag }}
+
+      {%- comment -%}
+        Loaded once here, not per section. Identical <script src> tags each
+        execute, so a script emitted by all five sections ran five times: five
+        reveal observers, five scene controllers, and five scroll handlers
+        writing the same parallax transform every frame.
+      {%- endcomment -%}
+      <script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
     {%- if settings.cart_type == 'drawer' -%}

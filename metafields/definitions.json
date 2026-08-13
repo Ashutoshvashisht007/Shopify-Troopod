@@ -1,0 +1,175 @@
+{
+  "_comment": "Metafield and metaobject definitions created for the Purelane build, exported from the live store. Recreate with: node scripts/seed.mjs (reviews.* are Shopify STANDARD definitions and are enabled, not created).",
+  "productMetafields": [
+    {
+      "namespace": "custom",
+      "key": "badge",
+      "name": "Card badge",
+      "type": "single_line_text_field",
+      "description": "Short label on the product card.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "benefit",
+      "name": "Benefit line",
+      "type": "single_line_text_field",
+      "description": "One-line reason to buy, shown under the product inside a combo card.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "blurb",
+      "name": "Card blurb",
+      "type": "multi_line_text_field",
+      "description": "Short description for the combo card. Falls back to the product description.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "combo_items",
+      "name": "Combo items",
+      "type": "list.product_reference",
+      "description": "Products this bundle contains. Drives the bottles shown, the product count and the compare-at fallback.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "fine_print",
+      "name": "Fine print",
+      "type": "single_line_text_field",
+      "description": "Small print under the combo price, e.g. tax and COD wording.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "flag",
+      "name": "Combo flag",
+      "type": "single_line_text_field",
+      "description": "Ribbon on a combo card, e.g. \"Most popular\". Also highlights the card border.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "custom",
+      "key": "hero_image",
+      "name": "Hero artwork",
+      "type": "file_reference",
+      "description": "Optional full-height shot for the hero stage, where the standard product image is the wrong crop.",
+      "validations": [],
+      "pinned": true
+    },
+    {
+      "namespace": "reviews",
+      "key": "rating",
+      "name": "Product rating",
+      "type": "rating",
+      "description": "Average rating from customers",
+      "validations": [
+        {
+          "name": "scale_min",
+          "value": "1.0"
+        },
+        {
+          "name": "scale_max",
+          "value": "5.0"
+        }
+      ],
+      "pinned": true
+    },
+    {
+      "namespace": "reviews",
+      "key": "rating_count",
+      "name": "Product rating count",
+      "type": "number_integer",
+      "description": "Total number of ratings from customers",
+      "validations": [
+        {
+          "name": "min",
+          "value": "0"
+        }
+      ],
+      "pinned": true
+    }
+  ],
+  "metaobject": {
+    "type": "purelane_review",
+    "name": "Purelane review",
+    "description": "A customer review shown in the homepage reviews rail.",
+    "displayNameKey": "headline",
+    "access": {
+      "storefront": "PUBLIC_READ",
+      "admin": "PUBLIC_READ_WRITE"
+    },
+    "capabilities": {
+      "publishable": {
+        "enabled": true
+      }
+    },
+    "fields": [
+      {
+        "key": "headline",
+        "name": "Headline",
+        "type": "single_line_text_field",
+        "required": true,
+        "validations": []
+      },
+      {
+        "key": "body",
+        "name": "Review",
+        "type": "multi_line_text_field",
+        "required": true,
+        "validations": []
+      },
+      {
+        "key": "author",
+        "name": "Name",
+        "type": "single_line_text_field",
+        "required": true,
+        "validations": []
+      },
+      {
+        "key": "product",
+        "name": "Product",
+        "type": "product_reference",
+        "required": false,
+        "validations": []
+      },
+      {
+        "key": "context",
+        "name": "Product name (free text)",
+        "type": "single_line_text_field",
+        "required": false,
+        "validations": []
+      },
+      {
+        "key": "rating",
+        "name": "Stars",
+        "type": "number_integer",
+        "required": false,
+        "validations": [
+          {
+            "name": "min",
+            "value": "1"
+          },
+          {
+            "name": "max",
+            "value": "5"
+          }
+        ]
+      },
+      {
+        "key": "verified",
+        "name": "Verified buyer",
+        "type": "boolean",
+        "required": false,
+        "validations": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "a": {
+    "title": "Kitchen cleaner, foaming",
+    "hero": {
+      "reference": {
+        "image": {
+          "width": 452,
+          "height": 1400
+        }
+      }
+    }
+  },
+  "b": {
+    "hero": {
+      "reference": {
+        "image": {
+          "width": 451,
+          "height": 1400
+        }
+      }
+    }
+  }
+}

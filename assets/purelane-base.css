@@ -27,7 +27,11 @@
   --brand-lt: #6b55b8;
   --paper: #241a3d;
   --paper-2: rgba(36, 26, 61, 0.78);
-  --paper-3: rgba(36, 26, 61, 0.56);
+  /* The design's 0.56 alpha lands this at 3.87:1 on the glass surfaces, under
+     WCAG AA for body text — and it carries the kicker, the struck compare-at
+     price and the combo fine print. 0.64 reaches 4.97:1 and is very close to
+     indistinguishable from the original. See NOTES.md. */
+  --paper-3: rgba(36, 26, 61, 0.64);
   --accent: #b8701c;
   --accent-2: #c9761d;
   --surface: #17102b;

@@ -1,5 +1,4 @@
 {{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
   assign badges = section.blocks | where: 'type', 'badge'

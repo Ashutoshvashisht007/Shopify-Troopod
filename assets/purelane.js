@@ -20,6 +20,12 @@
 (function () {
   'use strict';
 
+  // The script is loaded once from the layout. This guard means that if it is
+  // ever pulled in a second time — a merchant pasting it into a custom section,
+  // an app injecting it — it still only wires everything up once.
+  if (window.__purelaneBooted) return;
+  window.__purelaneBooted = true;
+
   var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   var prefersReducedMotion = function () { return motionQuery.matches; };
 

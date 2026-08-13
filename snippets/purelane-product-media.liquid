@@ -2,9 +2,9 @@
   Purelane product image.
 
   In the prototype every product shot was a base64 SVG baked into a CSS custom
-  property (--p-kitchen and friends) and painted as a background-image. That is
-  ~100 KB of the 148 KB file, it sits in render-blocking CSS, it can't be
-  lazy-loaded, it can't be responsive, and a merchant can never change it.
+  property (--p-kitchen and friends) and painted as a background-image: 15 KB
+  of render-blocking CSS that cannot be lazy-loaded, cannot be responsive, and
+  that a merchant can never change.
 
   Here the image comes off the product, responsively, with width/height set so
   it reserves its own space and contributes nothing to CLS.

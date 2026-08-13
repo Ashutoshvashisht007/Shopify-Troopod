@@ -21,12 +21,33 @@
       assign media_priority = 'high'
     endif
   -%}
+  {%- comment -%}
+    The hero shows bottles at full height in a tall, narrow box, which is a
+    different crop from the square-ish catalogue shot. Products can carry a
+    custom.hero_image file for this placement; without one the featured image
+    is used, which still works — it is just wider.
+  {%- endcomment -%}
+  {%- assign hero_art = product.metafields.custom.hero_image.value -%}
+
   <span class="hp {{ position }} hp-{{ slot }}">
-    {% render 'purelane-product-media',
-      product: product,
-      loading: media_loading,
-      fetchpriority: media_priority,
-      sizes: '(min-width: 900px) 32vw, 60vw'
-    %}
+    {%- if hero_art != blank -%}
+      {{
+        hero_art
+        | image_url: height: 1400
+        | image_tag:
+          loading: media_loading,
+          fetchpriority: media_priority,
+          sizes: '(min-width: 900px) 22vw, 40vw',
+          widths: '160, 220, 300, 420, 560, 760',
+          alt: product.title
+      }}
+    {%- else -%}
+      {% render 'purelane-product-media',
+        product: product,
+        loading: media_loading,
+        fetchpriority: media_priority,
+        sizes: '(min-width: 900px) 32vw, 60vw'
+      %}
+    {%- endif -%}
   </span>
 {%- endif -%}

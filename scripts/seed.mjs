@@ -91,7 +91,8 @@ const METAFIELD_DEFINITIONS = [
   ['custom', 'combo_items', 'Combo items', 'Products this bundle contains. Drives the bottles shown, the product count and the compare-at fallback.', 'list.product_reference'],
   ['custom', 'flag', 'Combo flag', 'Ribbon on a combo card, e.g. "Most popular". Also highlights the card border.', 'single_line_text_field'],
   ['custom', 'fine_print', 'Fine print', 'Small print under the combo price, e.g. tax and COD wording.', 'single_line_text_field'],
-  ['custom', 'blurb', 'Card blurb', 'Short description for the combo card. Falls back to the product description.', 'multi_line_text_field']
+  ['custom', 'blurb', 'Card blurb', 'Short description for the combo card. Falls back to the product description.', 'multi_line_text_field'],
+  ['custom', 'hero_image', 'Hero artwork', 'Optional full-height shot for the hero stage, where the standard product image is the wrong crop.', 'file_reference']
 ];
 
 /**
@@ -285,6 +286,35 @@ async function stageUpload(artName) {
   return target.resourceUrl;
 }
 
+/**
+ * The hero stage shows bottles at full height against a tall, narrow box. The
+ * catalogue shot is a different crop entirely — using it there makes the
+ * bottles twice as wide as the design. The prototype solved this with separate
+ * artwork per placement, so products carry an optional hero_image file and the
+ * hero prefers it. This is ordinary art direction, not a workaround.
+ */
+async function uploadHeroFile(artName, alt) {
+  const resourceUrl = await stageUpload(artName);
+  const data = await gql(
+    `mutation Files($files: [FileCreateInput!]!) {
+      fileCreate(files: $files) {
+        files { id fileStatus }
+        userErrors { code field message }
+      }
+    }`,
+    {
+      files: [{
+        originalSource: resourceUrl,
+        contentType: 'IMAGE',
+        alt,
+        filename: `${artName}-hero.png`,
+        duplicateResolutionMode: 'REPLACE'
+      }]
+    }
+  );
+  return data.fileCreate.files[0].id;
+}
+
 /* ------------------------------------------------------------------ */
 /* Products                                                            */
 /* ------------------------------------------------------------------ */
@@ -305,6 +335,7 @@ function metafieldsFor(spec, idsByHandle, isCombo) {
   } else {
     put('custom', 'badge', 'single_line_text_field', spec.badge);
     put('custom', 'benefit', 'single_line_text_field', spec.benefit);
+    if (spec.heroFileId) put('custom', 'hero_image', 'file_reference', spec.heroFileId);
     if (spec.rating) {
       put('reviews', 'rating', 'rating', JSON.stringify({
         value: String(spec.rating), scale_min: '1.0', scale_max: '5.0'
@@ -328,17 +359,30 @@ async function setProducts(specs, { existing, collectionId, idsByHandle, isCombo
   for (const spec of specs) {
     const hasMedia = existing[spec.handle]?.media?.nodes?.length > 0;
     if (spec.art && !hasMedia) sources[spec.handle] = await stageUpload(spec.art);
+
+    // Hero artwork lives in Files rather than on the product, because it is a
+    // different crop of the same product rather than another catalogue photo —
+    // it should not show up in the product page gallery.
+    if (spec.heroArt) {
+      spec.heroFileId = await uploadHeroFile(spec.heroArt, `${spec.title} — hero`);
+    }
   }
 
   for (let i = 0; i < specs.length; i += 4) {
     const chunk = specs.slice(i, i + 4);
+    // productSet only upserts when it is told what identifies the product;
+    // without the identifier it always tries to create, and the second run
+    // fails on HANDLE_NOT_UNIQUE.
     const parts = chunk.map((_, j) =>
-      `s${j}: productSet(synchronous: true, input: $s${j}) {
+      `s${j}: productSet(synchronous: true, identifier: $k${j}, input: $s${j}) {
         product { id handle }
         userErrors { code field message }
       }`
     );
-    const args = chunk.map((_, j) => `$s${j}: ProductSetInput!`);
+    const args = chunk.flatMap((_, j) => [
+      `$k${j}: ProductSetIdentifiers!`,
+      `$s${j}: ProductSetInput!`
+    ]);
     const variables = {};
 
     chunk.forEach((spec, j) => {
@@ -356,6 +400,7 @@ async function setProducts(specs, { existing, collectionId, idsByHandle, isCombo
       }
 
       const input = {
+        // The field named by the identifier must also appear in the input.
         handle: spec.handle,
         title: spec.title,
         descriptionHtml: `<p>${spec.body}</p>`,
@@ -377,6 +422,7 @@ async function setProducts(specs, { existing, collectionId, idsByHandle, isCombo
         }];
       }
 
+      variables[`k${j}`] = { handle: spec.handle };
       variables[`s${j}`] = input;
     });
 
