@@ -1,0 +1,56 @@
+{%- comment -%}
+  Purelane product image.
+
+  In the prototype every product shot was a base64 SVG baked into a CSS custom
+  property (--p-kitchen and friends) and painted as a background-image. That is
+  ~100 KB of the 148 KB file, it sits in render-blocking CSS, it can't be
+  lazy-loaded, it can't be responsive, and a merchant can never change it.
+
+  Here the image comes off the product, responsively, with width/height set so
+  it reserves its own space and contributes nothing to CLS.
+
+  Params:
+    product        (object, required)
+    height         (number)  rendered height in px — drives the sizes hint
+    loading        (string)  'eager' for above-the-fold, defaults to lazy
+    fetchpriority  (string)  'high' for the LCP image
+    class          (string)  extra classes
+    sizes          (string)  sizes attribute, defaults to a 4-up grid hint
+    alt            (string)  overrides the media alt text
+{%- endcomment -%}
+
+{%- liquid
+  assign media = product.featured_media
+  assign img_loading = loading | default: 'lazy'
+  assign img_sizes = sizes | default: '(min-width: 860px) 260px, (min-width: 480px) 44vw, 42vw'
+  assign alt_text = alt | default: media.alt | default: product.title
+-%}
+
+{%- if media -%}
+  {{
+    media
+    | image_url: height: 900
+    | image_tag:
+      class: class,
+      loading: img_loading,
+      fetchpriority: fetchpriority,
+      sizes: img_sizes,
+      widths: '120, 180, 240, 320, 420, 560, 720, 900',
+      alt: alt_text
+  }}
+{%- else -%}
+  {%- comment -%}
+    Missing image is a first-class state, not a broken one: a product with no
+    media still has to render at the right size and still has to be announced.
+    The placeholder carries the product name so screen readers get something
+    useful, and the box keeps the same dimensions so the grid never shifts.
+  {%- endcomment -%}
+  <div
+    class="purelane-media-empty {{ class }}"
+    role="img"
+    aria-label="{{ product.title | escape }} — image coming soon"
+  >
+    {% render 'purelane-icon', icon: 'leaf' %}
+    <span>Image coming soon</span>
+  </div>
+{%- endif -%}

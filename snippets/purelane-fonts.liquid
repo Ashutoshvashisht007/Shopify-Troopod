@@ -1,0 +1,42 @@
+{%- comment -%}
+  Purelane display + body faces.
+
+  The prototype pulled Outfit and Inter from fonts.googleapis.com, which costs a
+  render-blocking stylesheet plus two extra connections (googleapis + gstatic)
+  before any text can paint. Both families are variable, so the whole weight
+  range we use is one file each; they are self-hosted here and preloaded from
+  the Shopify CDN, which the page is already connected to.
+
+  The unicode-range is the same latin subset Google served, so glyph coverage
+  is identical to the prototype. Note this subset does not include U+20B9 (the
+  rupee sign) — it falls back to a system face exactly as it did in the file.
+  See NOTES.md.
+{%- endcomment -%}
+
+{%- liquid
+  assign outfit_url = 'purelane-outfit.woff2' | asset_url
+  assign inter_url = 'purelane-inter.woff2' | asset_url
+-%}
+
+<link rel="preload" as="font" type="font/woff2" href="{{ outfit_url }}" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{{ inter_url }}" crossorigin>
+
+<style>
+  @font-face {
+    font-family: 'Outfit';
+    src: url({{ outfit_url }}) format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  @font-face {
+    font-family: 'Inter';
+    src: url({{ inter_url }}) format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+</style>

@@ -1,0 +1,52 @@
+{%- comment -%}
+  Purelane icon set.
+
+  The prototype pasted the same inline <svg> markup dozens of times — the leaf
+  alone appears 20+ times. One snippet, one source of truth, and the icons are
+  no longer part of the payload for every card that repeats them.
+
+  Usage: {% render 'purelane-icon', icon: 'leaf', size: 16 %}
+
+  Icons are decorative wherever they sit next to a text label, so they are
+  aria-hidden and focusable="false" by default. Pass `label` when an icon is
+  the only thing carrying meaning.
+{%- endcomment -%}
+
+{%- liquid
+  assign stroke = 1.6
+  case icon
+    when 'arrow'
+      assign stroke = 2.2
+    when 'check'
+      assign stroke = 2.4
+  endcase
+-%}
+
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="{{ stroke }}"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  focusable="false"
+  {% if label %}role="img" aria-label="{{ label | escape }}"{% else %}aria-hidden="true"{% endif %}
+  {% if size %}width="{{ size }}" height="{{ size }}"{% endif %}
+>
+  {%- case icon -%}
+    {%- when 'leaf' -%}
+      <path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/>
+    {%- when 'shield' -%}
+      <path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/>
+    {%- when 'no-chem' -%}
+      <circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/>
+    {%- when 'arrow' -%}
+      <path d="M5 12h13m-5-6 6 6-6 6"/>
+    {%- when 'check' -%}
+      <path d="m5 13 4 4L19 7"/>
+    {%- when 'verified' -%}
+      <circle cx="12" cy="12" r="8.6"/><path d="m8.4 12.2 2.4 2.4 4.8-4.8"/>
+    {%- when 'plus' -%}
+      <path d="M12 5v14M5 12h14"/>
+  {%- endcase -%}
+</svg>

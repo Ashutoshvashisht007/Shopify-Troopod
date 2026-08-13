@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Purelane — shared design layer
+   Tokens, type scale, surfaces, buttons and the reveal primitive that every
+   Purelane section builds on. Values are lifted verbatim from the prototype
+   (_prototype/purelane-homepage.html) so the rendered output is identical.
+
+   Scoped to .purelane rather than :root/body so nothing leaks into the rest
+   of the Dawn theme (product pages, cart, search still render as stock Dawn).
+   ========================================================================== */
+
+.purelane {
+  --ink: #17102b;
+  --deep: #241a3d;
+  --brand: #4b3a8f;
+  --brand-lt: #6b55b8;
+  --paper: #ece6f7;
+  --paper-2: rgba(236, 230, 247, 0.74);
+  --paper-3: rgba(236, 230, 247, 0.52);
+  --accent: #f0a03c;
+  --accent-2: #c9761d;
+  --surface: #faf7fd;
+  --g-bg: linear-gradient(158deg, rgba(236, 230, 247, 0.15), rgba(75, 58, 143, 0.2) 58%, rgba(23, 16, 43, 0.28));
+  --g-line: rgba(236, 230, 247, 0.22);
+  --g-shadow: 0 26px 74px rgba(18, 12, 34, 0.44);
+  --g-inset: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --r: 26px;
+  --r-sm: 16px;
+  --maxw: 1180px;
+  --sec-y: 34px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  position: relative;
+  z-index: 2;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--paper);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 760px) {
+  .purelane {
+    --sec-y: 22px;
+  }
+}
+
+.purelane *,
+.purelane *::before,
+.purelane *::after {
+  box-sizing: border-box;
+}
+
+.purelane img,
+.purelane svg {
+  display: block;
+  max-width: 100%;
+}
+
+.purelane a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.purelane button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.purelane :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- TYPE ---------- */
+.purelane .d1,
+.purelane .d2,
+.purelane .d3,
+.purelane .d4 {
+  font-family: 'Outfit', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.018em;
+  font-weight: 800;
+  line-height: 0.87;
+  color: var(--surface);
+  margin: 0;
+}
+
+.purelane .d1 { font-size: clamp(48px, 8.6vw, 112px); }
+.purelane .d2 { font-size: clamp(30px, 4.6vw, 54px); line-height: 0.94; }
+.purelane .d3 { font-size: clamp(21px, 2.5vw, 30px); line-height: 1.04; font-weight: 700; letter-spacing: -0.01em; }
+.purelane .d4 { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.14; font-weight: 700; letter-spacing: 0.005em; }
+
+.purelane .lime { color: var(--accent); }
+
+.purelane .lede {
+  font-size: clamp(15px, 1.35vw, 17.5px);
+  color: var(--paper-2);
+  max-width: 44ch;
+  margin: 0;
+}
+
+.purelane .body-s {
+  font-size: 14.5px;
+  color: var(--paper-2);
+  line-height: 1.66;
+  margin: 0;
+}
+
+.purelane .kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+/* ---------- LAYOUT SHELL ---------- */
+.purelane .wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.purelane-sec {
+  position: relative;
+  padding: var(--sec-y) 0;
+}
+
+.purelane .sec-pad { padding: clamp(26px, 3.4vw, 40px); }
+
+@media (max-width: 760px) {
+  .purelane .sec-pad { padding: 22px 18px; }
+}
+
+.purelane .panel-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.purelane .panel-head .d2 { margin-bottom: 12px; }
+.purelane .panel-head .rule { margin: 0 auto; justify-content: center; max-width: 240px; }
+.purelane .panel-head .rule i:first-child {
+  background: linear-gradient(90deg, transparent, rgba(236, 230, 247, 0.44));
+}
+.purelane .panel-head .lede { margin: 14px auto 0; }
+
+.purelane .rule {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 20px;
+  max-width: 270px;
+}
+
+.purelane .rule i {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(236, 230, 247, 0.44), transparent);
+}
+
+.purelane .rule svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* ---------- SURFACES ---------- */
+.purelane .glass {
+  background: var(--g-bg);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--g-line);
+  border-radius: var(--r);
+  box-shadow: var(--g-shadow), var(--g-inset);
+  position: relative;
+  overflow: hidden;
+}
+
+.purelane .glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 72%, rgba(240, 160, 60, 0.07));
+}
+
+.purelane .glass-2 {
+  background: linear-gradient(158deg, rgba(236, 230, 247, 0.1), rgba(0, 48, 46, 0.22));
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(236, 230, 247, 0.16);
+  border-radius: var(--r);
+  box-shadow: 0 18px 48px rgba(18, 12, 34, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .purelane .glass {
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .purelane .glass-2 {
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+  }
+}
+
+/* ---------- BUTTONS ---------- */
+.purelane .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transition: 0.35s var(--ease);
+  white-space: nowrap;
+}
+
+.purelane .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+.purelane .btn-primary {
+  background: linear-gradient(135deg, var(--accent-2), #5d8d1c);
+  color: #08211a;
+  box-shadow: 0 12px 30px rgba(201, 118, 29, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.purelane .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(201, 118, 29, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.purelane .btn-ghost {
+  background: rgba(236, 230, 247, 0.1);
+  border: 1px solid rgba(236, 230, 247, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--surface);
+}
+
+.purelane .btn-ghost:hover {
+  background: rgba(236, 230, 247, 0.18);
+  transform: translateY(-2px);
+}
+
+.purelane .btn-sm { height: 38px; padding: 0 18px; font-size: 11px; letter-spacing: 0.14em; }
+
+/* A disabled add-to-cart (sold out) must not read as an interactive button. */
+.purelane .btn[disabled],
+.purelane .btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- REVEAL ---------- */
+.purelane .rv {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(7px);
+  transition: opacity 0.95s var(--ease), transform 0.95s var(--ease), filter 0.95s var(--ease);
+}
+
+.purelane .rv.in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.purelane .rv-d1 { transition-delay: 0.09s; }
+.purelane .rv-d2 { transition-delay: 0.18s; }
+.purelane .rv-d3 { transition-delay: 0.27s; }
+.purelane .rv-d4 { transition-delay: 0.36s; }
+.purelane .rv-d5 { transition-delay: 0.45s; }
+
+/* Screen-reader-only text, used for headings the design shows as icons and
+   for the live region that announces carousel changes. */
+.purelane .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane *,
+  .purelane *::before,
+  .purelane *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .purelane .rv {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

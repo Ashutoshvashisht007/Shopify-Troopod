@@ -1,0 +1,33 @@
+{%- comment -%}
+  Purelane star rating.
+
+  Shopify has no native product rating, so this reads the standard
+  `reviews.rating` / `reviews.rating_count` metafield pair — the same pair the
+  major review apps write to, so swapping Judge.me or Loox in later needs no
+  template change. Definitions are in metafields/definitions.json.
+
+  The visible "★ 4.8 · 237 reviews" is the prototype's exact treatment. The
+  star glyph is decorative, so the accessible name spells the rating out.
+
+  Params:
+    product  (object, required)
+{%- endcomment -%}
+
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value
+-%}
+
+{%- if rating != blank -%}
+  <div class="rate">
+    <b aria-hidden="true">★ {{ rating.rating }}</b>
+    <span aria-hidden="true">·</span>
+    <span aria-hidden="true">
+      {{- count | default: 0 }} review{% unless count == 1 %}s{% endunless -%}
+    </span>
+    <span class="visually-hidden">
+      Rated {{ rating.rating }} out of {{ rating.scale_max }}
+      {%- if count > 0 %} from {{ count }} review{% unless count == 1 %}s{% endunless %}{% endif -%}
+    </span>
+  </div>
+{%- endif -%}

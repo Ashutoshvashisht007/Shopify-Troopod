@@ -1,0 +1,113 @@
+{%- comment -%}
+  Purelane product card.
+
+  One card, rendered by the shop grid, the combos rail and anywhere else a
+  product needs to appear. In the prototype the same markup was copy-pasted per
+  product with the copy typed in by hand; every field here comes off the
+  product.
+
+  Three states the prototype had no answer for, all of them seeded in the dev
+  store on purpose:
+
+  - Sold out      → the pill says so, and the button becomes a non-submitting
+                    disabled control rather than a live "Add to cart".
+  - No image      → purelane-product-media renders a labelled placeholder at
+                    the same box size, so the grid does not reflow.
+  - Very long title → the title wraps instead of truncating (nothing is hidden
+                    from the customer) and the price/CTA stay bottom-aligned
+                    via margin-top:auto, so cards in a row still line up.
+
+  Params:
+    product         (object, required)
+    delay_index     (number) 0-3, maps to the prototype's .rv-d* stagger
+    image_loading   (string) 'eager' for the first row
+    image_sizes     (string) passed through to the media snippet
+    show_rating     (boolean, default true)
+    show_vendor     (boolean, default false)
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign badge = product.metafields.custom.badge.value
+  assign delay = delay_index | default: 0 | modulo: 4
+  assign with_rating = true
+  if show_rating == false
+    assign with_rating = false
+  endif
+-%}
+
+<article class="glass card rv{% if delay > 0 %} rv-d{{ delay }}{% endif %}">
+  <a
+    class="shot"
+    href="{{ product.url }}"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    {%- if product.available == false -%}
+      <span class="pill pill-out">Sold out</span>
+    {%- elsif badge != blank -%}
+      <span class="pill">{{ badge }}</span>
+    {%- endif -%}
+
+    {% render 'purelane-product-media',
+      product: product,
+      loading: image_loading,
+      sizes: image_sizes,
+      fetchpriority: image_fetchpriority
+    %}
+  </a>
+
+  {%- comment -%}
+    The section heading is an <h2>, so cards are <h3> — the prototype jumped
+    straight to <h4>, which leaves a hole in the outline for screen reader
+    users navigating by heading.
+
+    The whole card is not a link: that would swallow the Add to cart button.
+    The title is the link, and the image above is aria-hidden with tabindex=-1
+    so keyboard users hit one stop per card, not two.
+  {%- endcomment -%}
+  <h3 class="card-title">
+    <a href="{{ product.url }}">{{ product.title }}</a>
+  </h3>
+
+  {%- if show_vendor and product.vendor != blank -%}
+    <p class="card-vendor">{{ product.vendor }}</p>
+  {%- endif -%}
+
+  {%- if with_rating -%}
+    {% render 'purelane-rating', product: product %}
+  {%- endif -%}
+
+  {% render 'purelane-price', product: product %}
+
+  {%- if product.available == false -%}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>
+      Sold out<span class="visually-hidden"> — {{ product.title }}</span>
+    </button>
+
+  {%- elsif product.has_only_default_variant -%}
+    {%- comment -%}
+      Single-variant products can go straight to the cart. This is a real form
+      post, so it works with JavaScript disabled and gets picked up by Dawn's
+      cart behaviour when it is available.
+    {%- endcomment -%}
+    <form method="post" action="{{ routes.cart_add_url }}" class="card-form">
+      <input type="hidden" name="form_type" value="product">
+      <input type="hidden" name="utf8" value="✓">
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="btn btn-ghost btn-sm">
+        Add to cart<span class="visually-hidden"> — {{ product.title }}</span>
+      </button>
+    </form>
+
+  {%- else -%}
+    {%- comment -%}
+      A product with real options must not be added blind from a grid — the
+      customer has to pick a size/scent first.
+    {%- endcomment -%}
+    <a href="{{ product.url }}" class="btn btn-ghost btn-sm">
+      Choose options<span class="visually-hidden"> for {{ product.title }}</span>
+    </a>
+  {%- endif -%}
+</article>

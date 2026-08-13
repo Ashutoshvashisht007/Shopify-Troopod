@@ -1,0 +1,42 @@
+{%- comment -%}
+  Purelane price block: price, struck compare-at, and the saving.
+
+  The prototype hardcoded "₹200 / ₹299 / 33% off" into every card. All three
+  come off the variant here, and the percentage is derived rather than typed,
+  so it can never disagree with the prices next to it.
+
+  money_without_trailing_zeros matches the prototype's "₹200" (rather than
+  "₹200.00") while still printing paise when a price actually has them.
+
+  Params:
+    product  (object, required)
+    class    (string) wrapper class, defaults to the shop-card style
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign price = variant.price | default: product.price
+  assign compare = variant.compare_at_price | default: product.compare_at_price
+  assign on_sale = false
+  if compare > price
+    assign on_sale = true
+    assign saving = compare | minus: price | times: 100.0 | divided_by: compare | round
+  endif
+-%}
+
+<div class="{{ class | default: 'pr' }}">
+  <strong>
+    {%- if product.price_varies -%}
+      <span class="purelane-price-from">From</span>
+    {%- endif -%}
+    {{ price | money_without_trailing_zeros }}
+  </strong>
+
+  {%- if on_sale -%}
+    <s>
+      <span class="visually-hidden">Regular price</span>
+      {{ compare | money_without_trailing_zeros }}
+    </s>
+    <em>{{ saving }}% off</em>
+  {%- endif -%}
+</div>

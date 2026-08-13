@@ -1,0 +1,38 @@
+{%- comment -%}
+  Purelane section heading: kicker, title, leaf rule, optional lede.
+
+  Four of the five sections open with this exact arrangement. In the prototype
+  each one repeated the markup with inline `style="margin-top:12px"` patches;
+  the spacing lives in CSS here.
+
+  Params:
+    kicker  (string)
+    title   (string)
+    lede    (string)
+    rule    (boolean, default true)
+    class   (string) extra classes on the wrapper
+{%- endcomment -%}
+
+{%- if kicker != blank or title != blank or lede != blank -%}
+  <div class="panel-head rv {{ class }}">
+    {%- if kicker != blank -%}
+      <span class="kicker">{{ kicker }}</span>
+    {%- endif -%}
+
+    {%- if title != blank -%}
+      <h2 class="d2">{{ title }}</h2>
+    {%- endif -%}
+
+    {%- unless rule == false -%}
+      <div class="rule" aria-hidden="true">
+        <i></i>
+        {% render 'purelane-icon', icon: 'leaf' %}
+        <i></i>
+      </div>
+    {%- endunless -%}
+
+    {%- if lede != blank -%}
+      <p class="lede">{{ lede }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Purelane — scene backdrop
+   The fixed gradient + caustics layer the Purelane sections sit on. Four
+   "depth" scenes crossfade as the page scrolls; each section declares the
+   depth it belongs to, so reordering sections in the theme editor changes
+   the sequence without breaking it.
+
+   Scene 1 is painted by default in markup, so the backdrop is correct with
+   JavaScript disabled — the controller only handles the crossfade.
+   ========================================================================== */
+
+.purelane-scenes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--brand);
+  contain: strict;
+}
+
+.purelane-scenes .scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.purelane-scenes .scene.on { opacity: 1; }
+
+.purelane-scenes .s1 { background: linear-gradient(178deg, #1ea38d 0%, #0b8578 22%, #017069 48%, #4b3a8f 74%, #01524e 100%); }
+.purelane-scenes .s2 { background: linear-gradient(178deg, #12907f 0%, #04756e 26%, #4b3a8f 58%, #01514d 100%); }
+.purelane-scenes .s3 { background: linear-gradient(178deg, #067c71 0%, #00625d 30%, #014e4a 64%, #023c39 100%); }
+.purelane-scenes .s4 { background: linear-gradient(178deg, #036359 0%, #014b46 32%, #013431 66%, #012422 100%); }
+
+/* ---------- WATER CINEMATICS ---------- */
+.purelane-scenes .water {
+  position: absolute;
+  inset: -14% -10%;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.purelane-scenes .wl {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  translate: var(--px, 0) var(--py, 0);
+}
+
+.purelane-scenes .wl .sv { width: 100%; height: 100%; }
+
+.purelane-scenes .wl-a { mix-blend-mode: screen; opacity: 0.8; animation: pl-drift-a 34s linear infinite; }
+.purelane-scenes .wl-b { mix-blend-mode: screen; opacity: 0.54; animation: pl-drift-b 23s linear infinite; }
+.purelane-scenes .wl-c { mix-blend-mode: screen; opacity: 0.5; animation: pl-shaft-sway 19s ease-in-out infinite; }
+.purelane-scenes .wl-s { mix-blend-mode: screen; opacity: 0.7; animation: pl-surface 11s ease-in-out infinite; transform-origin: 50% 0; }
+
+@keyframes pl-drift-a {
+  0% { transform: translate3d(-3%, 0, 0) scale(1.06); }
+  50% { transform: translate3d(3%, -1.6%, 0) scale(1.13); }
+  100% { transform: translate3d(-3%, 0, 0) scale(1.06); }
+}
+
+@keyframes pl-drift-b {
+  0% { transform: translate3d(4%, 1%, 0) scale(1.1); }
+  50% { transform: translate3d(-4%, -1%, 0) scale(1.04); }
+  100% { transform: translate3d(4%, 1%, 0) scale(1.1); }
+}
+
+@keyframes pl-shaft-sway {
+  0% { transform: translate3d(-2%, 0, 0) skewX(0deg); opacity: 0.34; }
+  50% { transform: translate3d(2%, 0, 0) skewX(2.4deg); opacity: 0.6; }
+  100% { transform: translate3d(-2%, 0, 0) skewX(0deg); opacity: 0.34; }
+}
+
+@keyframes pl-surface {
+  0% { transform: translateY(0) scaleY(1); opacity: 0.55; }
+  50% { transform: translateY(-1.4%) scaleY(1.14); opacity: 0.82; }
+  100% { transform: translateY(0) scaleY(1); opacity: 0.55; }
+}
+
+/* depth response */
+.purelane-scenes[data-d="1"] .water { opacity: 1; }
+.purelane-scenes[data-d="2"] .water { opacity: 0.8; }
+.purelane-scenes[data-d="3"] .water { opacity: 0.58; }
+.purelane-scenes[data-d="4"] .water { opacity: 0.34; }
+.purelane-scenes[data-d="1"] .wl-s { opacity: 0.7; }
+.purelane-scenes[data-d="2"] .wl-s,
+.purelane-scenes[data-d="3"] .wl-s,
+.purelane-scenes[data-d="4"] .wl-s { opacity: 0; }
+
+/* bubbles */
+.purelane-scenes .bub { position: absolute; inset: 0; overflow: hidden; }
+
+.purelane-scenes .bub span {
+  position: absolute;
+  bottom: -6%;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 1px solid rgba(230, 255, 242, 0.5);
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 62%);
+  animation: pl-rise var(--dur) linear infinite;
+  animation-delay: var(--dly);
+  opacity: 0;
+}
+
+@keyframes pl-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.7; }
+  88% { opacity: 0.5; }
+  100% { transform: translate3d(var(--drift), -116vh, 0); opacity: 0; }
+}
+
+.purelane-scenes .vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(126% 86% at 50% 28%, transparent 38%, rgba(1, 50, 46, 0.2) 78%, rgba(1, 34, 32, 0.44) 100%),
+    linear-gradient(180deg, rgba(1, 38, 36, 0.3) 0%, transparent 18%, transparent 66%, rgba(1, 32, 30, 0.4) 100%);
+}
+
+/* The prototype already dropped the second caustics layer and the bubbles on
+   small screens. Kept, and extended to the two remaining feTurbulence layers:
+   full-viewport displacement filters are the single most expensive thing on
+   this page and they are what mobile main-thread time gets spent on. The
+   gradient scenes and vignette carry the look on their own. */
+@media (max-width: 760px) {
+  .purelane-scenes .wl-b,
+  .purelane-scenes .bub { display: none; }
+  .purelane-scenes .wl-a { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane-scenes .wl,
+  .purelane-scenes .bub span { animation: none; }
+  .purelane-scenes .scene { transition: none; }
+}
