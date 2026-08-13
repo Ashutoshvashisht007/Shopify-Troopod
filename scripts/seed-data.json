@@ -1,0 +1,289 @@
+{
+  "comment": "Seed catalogue for the Purelane dev store. Three edge cases are deliberate and called out in NOTES.md: 'purelane-laundry-detergent' is sold out, 'purelane-toilet-cleaner' has no image, and 'purelane-liquid-handwash' has a title long enough to break a naive card layout.",
+  "currency": "INR",
+  "products": [
+    {
+      "handle": "purelane-tap-cleaner",
+      "title": "Tap cleaner & limescale remover",
+      "art": "p-tap",
+      "heroArt": "p-tbtl",
+      "price": "200.00",
+      "compareAt": "299.00",
+      "badge": "Best seller",
+      "benefit": "Melts hard water stains",
+      "rating": 4.8,
+      "ratingCount": 237,
+      "type": "Bathroom",
+      "body": "Dissolves the white crust hard water leaves on taps, showerheads and tiles. Spray, wait sixty seconds, wipe. No scrubbing, no acid burn, no smell that clears the room."
+    },
+    {
+      "handle": "purelane-kitchen-cleaner",
+      "title": "Kitchen cleaner, foaming",
+      "art": "p-kitchen",
+      "heroArt": "p-kbtl",
+      "price": "200.00",
+      "compareAt": "299.00",
+      "badge": "Best seller",
+      "benefit": "Cuts grease instantly",
+      "rating": 4.8,
+      "ratingCount": 254,
+      "type": "Kitchen",
+      "body": "Thick plant-based foam clings to hobs, chimney filters and backsplashes long enough to break down cooking grease on its own. Safe on granite, steel and painted surfaces."
+    },
+    {
+      "handle": "purelane-metal-cleaner",
+      "title": "Copper, bronze & brass cleaner",
+      "art": "p-metal",
+      "heroArt": "p-mbtl",
+      "price": "200.00",
+      "compareAt": "299.00",
+      "badge": "Top rated",
+      "benefit": "Brings back the shine",
+      "rating": 4.8,
+      "ratingCount": 231,
+      "type": "Home",
+      "body": "Lifts tarnish off puja items, handles and cookware without the abrasive paste that scratches the finish. Citrus-acid based, food-surface safe once rinsed."
+    },
+    {
+      "handle": "purelane-washing-machine-cleaner",
+      "title": "Washing machine cleaner & descaler",
+      "art": "p-wm",
+      "price": "200.00",
+      "compareAt": "299.00",
+      "badge": "New",
+      "benefit": "Descales in one wash",
+      "rating": 4.8,
+      "ratingCount": 183,
+      "type": "Laundry",
+      "body": "Clears the scale and detergent film that build up inside the drum and make clothes smell musty. One sachet, one empty hot cycle, once a month."
+    },
+    {
+      "handle": "purelane-dishwash-gel",
+      "title": "Organic dishwash liquid gel",
+      "art": "p-dish",
+      "price": "180.00",
+      "compareAt": "269.00",
+      "badge": "Best seller",
+      "benefit": "Squeaky clean dishes",
+      "rating": 4.9,
+      "ratingCount": 312,
+      "type": "Kitchen",
+      "body": "Cuts through ghee and oil in cold water, rinses clean in one pass, and leaves hands that wash up three times a day intact."
+    },
+    {
+      "handle": "purelane-floor-cleaner",
+      "title": "Natural herbal floor cleaner",
+      "art": "p-floor",
+      "price": "220.00",
+      "compareAt": "329.00",
+      "benefit": "Neem powered, pet safe",
+      "rating": 4.7,
+      "ratingCount": 198,
+      "type": "Home",
+      "body": "Neem and eucalyptus do the disinfecting, so there is no phenyl smell and nothing harmful left on a floor that pets and crawling children spend their day on."
+    },
+    {
+      "handle": "purelane-laundry-detergent",
+      "title": "Non-toxic laundry detergent",
+      "art": "p-laundry",
+      "price": "260.00",
+      "compareAt": "389.00",
+      "benefit": "Tough on odour, soft on fabric",
+      "rating": 4.8,
+      "ratingCount": 276,
+      "type": "Laundry",
+      "soldOut": true,
+      "edgeCase": "Sold out — the card must show a sold-out pill and a disabled, non-submitting button.",
+      "body": "Enzyme-driven rather than bleach-driven, so it lifts sweat and food odour out of cotton without thinning it. Front-load and top-load safe."
+    },
+    {
+      "handle": "purelane-toilet-cleaner",
+      "title": "Non-toxic toilet cleaner",
+      "art": null,
+      "price": "190.00",
+      "compareAt": "279.00",
+      "benefit": "Kills 99.9% of germs",
+      "rating": 4.6,
+      "ratingCount": 144,
+      "type": "Bathroom",
+      "edgeCase": "No image — the card must render a labelled placeholder at the same box size so the grid does not reflow.",
+      "body": "Thickened formula that stays on the bowl wall instead of running straight to the trap. Kills 99.9% of germs without chlorine fumes in a small, unventilated bathroom."
+    },
+    {
+      "handle": "purelane-liquid-handwash",
+      "title": "Purelane Gentle Foaming Liquid Handwash with Aloe Vera, Neem and Cold-Pressed Coconut Oil for Sensitive Skin — Refillable 500 ml Pump Bottle, Dermatologist Tested",
+      "art": "p-handwash",
+      "price": "150.00",
+      "compareAt": "229.00",
+      "benefit": "Kind to hands, all day",
+      "rating": 4.7,
+      "ratingCount": 167,
+      "type": "Skin",
+      "edgeCase": "Very long title — must wrap rather than truncate, and must not knock the price or CTA out of alignment with neighbouring cards.",
+      "body": "A handwash meant to be used twenty times a day. Aloe and coconut oil replace what the surfactant takes out, so skin does not end up cracked by March."
+    },
+    {
+      "handle": "purelane-magic-eraser",
+      "title": "Magic eraser sponge, pack of 4",
+      "art": "p-eraser",
+      "price": "120.00",
+      "compareAt": "179.00",
+      "badge": "New",
+      "benefit": "Lifts marks off walls",
+      "rating": 4.5,
+      "ratingCount": 98,
+      "type": "Home",
+      "body": "Melamine foam that takes crayon off walls, scuff off skirting and tea rings off laminate with nothing but water."
+    }
+  ],
+  "combos": [
+    {
+      "handle": "purelane-kitchen-essentials",
+      "title": "Kitchen essentials",
+      "art": "p-combo2",
+      "price": "499.00",
+      "compareAt": "897.00",
+      "flag": "Most popular",
+      "finePrint": "Inclusive of all taxes · COD available",
+      "items": ["purelane-kitchen-cleaner", "purelane-dishwash-gel", "purelane-tap-cleaner"],
+      "body": "Foaming Kitchen Cleaner, Dishwash Gel and Tap Cleaner. Everything for a sparkling kitchen, no need to pick separately.",
+      "tier": "popular"
+    },
+    {
+      "handle": "purelane-starter-duo",
+      "title": "Starter duo",
+      "art": "p-combo2",
+      "price": "349.00",
+      "compareAt": "598.00",
+      "finePrint": "Inclusive of all taxes · COD available",
+      "items": ["purelane-kitchen-cleaner", "purelane-tap-cleaner"],
+      "body": "The two bottles most people buy first. Kitchen surfaces and bathroom taps, covered.",
+      "tier": "starter"
+    },
+    {
+      "handle": "purelane-whole-home-box",
+      "title": "Whole home box",
+      "art": "p-combo2",
+      "price": "799.00",
+      "compareAt": "1495.00",
+      "flag": "Best value",
+      "finePrint": "Inclusive of all taxes · COD available",
+      "items": [
+        "purelane-kitchen-cleaner",
+        "purelane-tap-cleaner",
+        "purelane-floor-cleaner",
+        "purelane-toilet-cleaner",
+        "purelane-dishwash-gel"
+      ],
+      "body": "Five bottles covering kitchen, bathroom and floors. One order, every room, nothing left to reorder next week.",
+      "tier": "home"
+    },
+    {
+      "handle": "purelane-bathroom-reset",
+      "title": "Bathroom reset",
+      "art": "p-combo2",
+      "price": "499.00",
+      "compareAt": "807.00",
+      "finePrint": "Inclusive of all taxes · COD available",
+      "items": ["purelane-toilet-cleaner", "purelane-tap-cleaner", "purelane-liquid-handwash"],
+      "body": "Toilet cleaner, tap and limescale remover and the foaming handwash. A bathroom that stops smelling like a bathroom."
+    },
+    {
+      "handle": "purelane-laundry-care-duo",
+      "title": "Laundry care duo",
+      "art": "p-combo2",
+      "price": "399.00",
+      "compareAt": "688.00",
+      "finePrint": "Inclusive of all taxes · COD available",
+      "items": ["purelane-laundry-detergent", "purelane-washing-machine-cleaner"],
+      "body": "Detergent plus the descaler that keeps the machine it goes into clean. Clothes come out smelling of nothing at all."
+    }
+  ],
+  "reviews": [
+    {
+      "handle": "purelane-review-anita",
+      "headline": "Works like a charm",
+      "body": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better.",
+      "author": "Anita",
+      "product": "purelane-laundry-detergent",
+      "rating": 5,
+      "verified": true
+    },
+    {
+      "handle": "purelane-review-priya",
+      "headline": "Best dishwash ever",
+      "body": "Our old dishwash left my help with dry, cracked skin. That stopped completely after we switched.",
+      "author": "Priya",
+      "product": "purelane-dishwash-gel",
+      "rating": 5,
+      "verified": true
+    },
+    {
+      "handle": "purelane-review-sunita",
+      "headline": "Great product, great packaging",
+      "body": "Arrived without a single leak, and the pump is sturdy enough that I have refilled it four times now.",
+      "author": "Sunita",
+      "product": "purelane-liquid-handwash",
+      "rating": 5,
+      "verified": true
+    },
+    {
+      "handle": "purelane-review-rohit",
+      "headline": "Dog friendly",
+      "body": "Two labradors that lick the floor the moment it is mopped. No reaction at all with this one.",
+      "author": "Rohit S.",
+      "product": "purelane-floor-cleaner",
+      "rating": 5,
+      "verified": true
+    },
+    {
+      "handle": "purelane-review-verified",
+      "headline": "Sparkling taps again",
+      "body": "Ten year old taps in a hard water building. I genuinely thought the marks were permanent.",
+      "author": "Verified buyer",
+      "product": "purelane-tap-cleaner",
+      "rating": 5,
+      "verified": true
+    },
+    {
+      "handle": "purelane-review-meera",
+      "headline": "No more chimney grease",
+      "body": "The foam does the work while I get on with something else. Wiping it off takes a minute.",
+      "author": "Meera K.",
+      "product": "purelane-kitchen-cleaner",
+      "rating": 5,
+      "verified": true
+    }
+  ],
+  "collections": [
+    {
+      "handle": "bestsellers",
+      "title": "Bestsellers",
+      "description": "The Purelane range, ordered the way the homepage grid shows it.",
+      "products": [
+        "purelane-tap-cleaner",
+        "purelane-kitchen-cleaner",
+        "purelane-metal-cleaner",
+        "purelane-washing-machine-cleaner",
+        "purelane-dishwash-gel",
+        "purelane-floor-cleaner",
+        "purelane-laundry-detergent",
+        "purelane-toilet-cleaner",
+        "purelane-liquid-handwash",
+        "purelane-magic-eraser"
+      ]
+    },
+    {
+      "handle": "combos",
+      "title": "Combos",
+      "description": "Pre-built boxes. Each one is priced below buying the same products separately.",
+      "products": [
+        "purelane-kitchen-essentials",
+        "purelane-starter-duo",
+        "purelane-whole-home-box",
+        "purelane-bathroom-reset",
+        "purelane-laundry-care-duo"
+      ]
+    }
+  ]
+}
