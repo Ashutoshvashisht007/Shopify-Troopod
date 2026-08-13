@@ -1,0 +1,32 @@
+{%- comment -%}
+  One product in the hero stage.
+
+  Position (a/b/c) drives where it sits in the group; slot drives the entrance
+  stagger. Both classes and their values come straight from the prototype.
+
+  Params:
+    product   (object) — renders nothing when empty, so a 2-product slide is
+                         just a slide with the third picker left blank
+    position  (string) 'a' | 'b' | 'c'
+    slot      (number) 1-3, entrance delay
+    lcp       (boolean) true for the one image that should load eagerly
+{%- endcomment -%}
+
+{%- if product != blank -%}
+  {%- liquid
+    assign media_loading = 'lazy'
+    assign media_priority = 'auto'
+    if lcp
+      assign media_loading = 'eager'
+      assign media_priority = 'high'
+    endif
+  -%}
+  <span class="hp {{ position }} d{{ slot }}">
+    {% render 'purelane-product-media',
+      product: product,
+      loading: media_loading,
+      fetchpriority: media_priority,
+      sizes: '(min-width: 900px) 32vw, 60vw'
+    %}
+  </span>
+{%- endif -%}

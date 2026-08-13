@@ -281,6 +281,16 @@
     {{ 'base.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
+    {%- comment -%}
+      Purelane brand faces and scene backdrop, behind one theme setting so a
+      merchant can turn the whole look off without touching code — and so the
+      two 40 KB font files are not paid for by a store that isn't using them.
+    {%- endcomment -%}
+    {%- if settings.purelane_enabled -%}
+      {% render 'purelane-fonts' %}
+      {{ 'purelane-scenes.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
+
     {%- if settings.cart_type == 'drawer' -%}
       {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
       {{ 'component-cart.css' | asset_url | stylesheet_tag }}
@@ -325,6 +335,15 @@
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
+
+    {%- comment -%}
+      The scene backdrop is position:fixed and shared by every Purelane section,
+      so it lives here rather than inside one of them — a section that owned it
+      would take the backdrop with it when a merchant removed that section.
+    {%- endcomment -%}
+    {%- if settings.purelane_enabled -%}
+      {% render 'purelane-scenes' %}
+    {%- endif -%}
 
     {%- if settings.cart_type == 'drawer' -%}
       {%- render 'cart-drawer' -%}

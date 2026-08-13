@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Purelane — bundle tiers
+   Geometry from the prototype's .tiers / .tier / .tierpix.
+   ========================================================================== */
+
+.purelane-bundles .bundle-intro { margin-bottom: 16px; }
+.purelane-bundles .bundle-intro .panel-head { margin-bottom: 0; }
+.purelane-bundles .bundle-intro .lede { margin: 0 auto; }
+
+.purelane-bundles .tiers {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 760px) {
+  .purelane-bundles .tiers { grid-template-columns: repeat(3, 1fr); }
+}
+
+.purelane-bundles .tiers > li { display: flex; }
+
+.purelane-bundles .tier {
+  padding: 24px 22px;
+  transition: 0.4s var(--ease);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.purelane-bundles .tier:hover { transform: translateY(-5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane-bundles .tier:hover { transform: none; }
+}
+
+.purelane-bundles .tier.best {
+  border-color: rgba(240, 160, 60, 0.44);
+  box-shadow: 0 26px 74px rgba(18, 12, 34, 0.44), 0 0 0 1px rgba(240, 160, 60, 0.2), var(--g-inset);
+}
+
+.purelane-bundles .tier .tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  background: rgba(240, 160, 60, 0.18);
+  border: 1px solid rgba(240, 160, 60, 0.34);
+  color: var(--accent);
+}
+
+/* ---------- PRODUCT ROW ---------- */
+.purelane-bundles .tierpix {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 78px;
+  margin: -4px 0 16px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: linear-gradient(162deg, rgba(236, 230, 247, 0.1), rgba(75, 58, 143, 0.12));
+  border: 1px solid rgba(236, 230, 247, 0.12);
+}
+
+.purelane-bundles .tierpix img {
+  height: 62px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(1, 24, 22, 0.5));
+}
+
+.purelane-bundles .tierpix .purelane-media-empty {
+  height: 62px;
+  width: 40px;
+  padding: 4px;
+}
+
+.purelane-bundles .tierpix .purelane-media-empty svg { width: 14px; height: 14px; }
+.purelane-bundles .tierpix .purelane-media-empty span { display: none; }
+
+.purelane-bundles .tierpix.five img { height: 54px; }
+.purelane-bundles .tierpix.five .purelane-media-empty { height: 54px; width: 34px; }
+
+/* ---------- NUMBERS ---------- */
+.purelane-bundles .tier .qty {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--surface);
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-transform: none;
+}
+
+.purelane-bundles .tier .qty small {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  display: block;
+  margin-top: 6px;
+}
+
+.purelane-bundles .tier .price {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 27px;
+  color: var(--accent);
+  margin: 16px 0 4px;
+}
+
+.purelane-bundles .tier .price s {
+  font-size: 14px;
+  color: var(--paper-3);
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.purelane-bundles .tier .per-unit { font-size: 12px; }
+
+.purelane-bundles .tier ul {
+  list-style: none;
+  margin: 16px 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  align-content: start;
+}
+
+.purelane-bundles .tier li {
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--paper-2);
+}
+
+.purelane-bundles .tier li svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+.purelane-bundles .tier .btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: auto;
+}
+
+@media (max-width: 760px) {
+  .purelane-bundles .tier .qty { font-size: 44px; }
+  .purelane-bundles .tierpix { height: 70px; }
+  .purelane-bundles .tierpix img { height: 54px; }
+  .purelane-bundles .tierpix.five img { height: 46px; }
+}

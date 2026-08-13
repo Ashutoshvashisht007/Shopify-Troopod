@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Purelane — best-selling combos
+   Horizontal snap rail. Geometry from the prototype's .comborail / .combo.
+   ========================================================================== */
+
+.purelane-combos .comborail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  margin: 0 -18px;
+  padding: 4px 18px 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+}
+
+.purelane-combos .comborail::-webkit-scrollbar { display: none; }
+
+.purelane-combos .comborail > li {
+  flex: 0 0 302px;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.purelane-combos .combo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0;
+  transition: 0.4s var(--ease);
+}
+
+.purelane-combos .combo:hover { transform: translateY(-5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane-combos .combo:hover { transform: none; }
+}
+
+.purelane-combos .combo.hero-combo {
+  border-color: rgba(240, 160, 60, 0.42);
+  box-shadow: 0 26px 74px rgba(18, 12, 34, 0.44), 0 0 0 1px rgba(240, 160, 60, 0.2), var(--g-inset);
+}
+
+.purelane-combos .combo .tray {
+  padding: 14px 14px 13px;
+  border-bottom: 1px solid rgba(236, 230, 247, 0.13);
+  position: relative;
+  background: linear-gradient(162deg, rgba(236, 230, 247, 0.13), rgba(75, 58, 143, 0.1));
+}
+
+.purelane-combos .combo .save {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(3, 30, 28, 0.72);
+  border: 1px solid rgba(240, 160, 60, 0.34);
+  color: var(--accent);
+  margin-bottom: 13px;
+}
+
+.purelane-combos .combo .flag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 8.6px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-2), #5d8d1c);
+  color: #08211a;
+}
+
+.purelane-combos .stack {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.purelane-combos .stack .it {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.purelane-combos .stack .it img,
+.purelane-combos .stack .it .purelane-media-empty {
+  height: 66px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 13px rgba(1, 24, 22, 0.5));
+}
+
+.purelane-combos .stack .it .purelane-media-empty {
+  width: 44px;
+  height: 66px;
+  padding: 6px;
+  filter: none;
+}
+
+.purelane-combos .stack .it .purelane-media-empty svg { width: 15px; height: 15px; }
+.purelane-combos .stack .it .purelane-media-empty span { display: none; }
+
+.purelane-combos .stack .it > span {
+  display: block;
+  font-size: 8.6px;
+  line-height: 1.32;
+  color: var(--paper-2);
+  font-weight: 600;
+}
+
+.purelane-combos .stack .plus {
+  flex: 0 0 9px;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 12px;
+  padding-bottom: 30px;
+  text-align: center;
+}
+
+.purelane-combos .combo .body {
+  padding: 15px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.purelane-combos .combo .body h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: var(--surface);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.purelane-combos .combo .cnt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  margin-top: 6px;
+}
+
+.purelane-combos .combo .inc {
+  font-size: 12.4px;
+  color: var(--paper-2);
+  line-height: 1.55;
+  margin: 11px 0 14px;
+  flex: 1;
+}
+
+.purelane-combos .combo .prow {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.purelane-combos .combo .prow strong {
+  font-family: 'Outfit', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--surface);
+  letter-spacing: -0.02em;
+}
+
+.purelane-combos .combo .prow s { font-size: 13px; color: var(--paper-3); }
+
+.purelane-combos .combo .prow em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(240, 160, 60, 0.18);
+  border: 1px solid rgba(240, 160, 60, 0.36);
+  color: var(--accent);
+}
+
+.purelane-combos .combo .fine {
+  font-size: 10.4px;
+  color: var(--paper-3);
+  margin-bottom: 14px;
+}
+
+.purelane-combos .combo .btn { width: 100%; justify-content: center; }
+
+.purelane-combos .railnote {
+  text-align: center;
+  font-size: 12px;
+  color: var(--paper-3);
+  margin: 14px auto 0;
+  max-width: 62ch;
+}
+
+.purelane-combos .swipecue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  margin-top: 2px;
+}
+
+.purelane-combos .swipecue svg { width: 14px; height: 14px; color: var(--accent); }
+
+/* Nothing to swipe with a mouse — the rail scrolls and tabs instead. */
+@media (hover: hover) and (pointer: fine) {
+  .purelane-combos .swipecue { display: none; }
+}
+
+@media (max-width: 760px) {
+  .purelane-combos .comborail { margin: 0 -14px; padding: 4px 14px 12px; }
+  .purelane-combos .comborail > li { flex: 0 0 268px; }
+  .purelane-combos .stack .it img { height: 56px; }
+  .purelane-combos .stack .it .purelane-media-empty { height: 56px; width: 38px; }
+}

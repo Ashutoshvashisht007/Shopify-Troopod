@@ -1,0 +1,168 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-shop-grid.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign limit = section.settings.products_to_show
+-%}
+
+<section
+  class="purelane purelane-sec purelane-shop"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+>
+  <div class="wrap">
+    {% render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      title: section.settings.title,
+      lede: section.settings.lede
+    %}
+
+    {%- if source.products.size > 0 -%}
+      {%- comment -%}
+        A list of products is a list: <ul>, so a screen reader announces "grid,
+        8 items" and can skip it. The prototype used bare <article> siblings.
+      {%- endcomment -%}
+      <ul class="shelf" role="list">
+        {%- for product in source.products limit: limit -%}
+          <li>
+            {% render 'purelane-product-card',
+              product: product,
+              delay_index: forloop.index0,
+              show_rating: section.settings.show_rating,
+              show_vendor: section.settings.show_vendor,
+              image_loading: 'lazy',
+              image_sizes: '(min-width: 860px) 260px, (min-width: 480px) 44vw, 42vw'
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if section.settings.cta_label != blank -%}
+        <div class="shelf-cta rv">
+          <a class="btn btn-ghost" href="{{ section.settings.cta_link | default: source.url }}">
+            {{ section.settings.cta_label }}
+            {% render 'purelane-icon', icon: 'arrow' %}
+          </a>
+        </div>
+      {%- endif -%}
+
+    {%- else -%}
+      {%- comment -%}
+        Empty state. A merchant who points this at a collection they have not
+        filled yet should see why the section is blank, not a silent gap. Only
+        shown inside the theme editor.
+      {%- endcomment -%}
+      {%- if request.design_mode -%}
+        <p class="purelane-empty">
+          Pick a collection with products in it to fill this grid.
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane shop grid",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Loved by 30,000 homes"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Intro text"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Products, prices, images, badges and ratings all come from here."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "label": "Products to show",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "info": "Reads the reviews.rating metafield. Cards without one simply omit the line.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link",
+      "info": "Defaults to the collection page."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "info": "Lets other sections link straight here, e.g. a button pointing at #shop.",
+      "default": "shop"
+    },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "3"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane shop grid"
+    }
+  ]
+}
+{% endschema %}

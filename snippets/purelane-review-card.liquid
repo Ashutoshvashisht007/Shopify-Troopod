@@ -1,0 +1,58 @@
+{%- comment -%}
+  One review card in the marquee.
+
+  Rendered twice per loop — the second pass is the visual duplicate that makes
+  the -50% translation seamless, and it is hidden from assistive tech so the
+  same review is not announced twice.
+
+  Params:
+    headline, body, author, context  (strings)
+    rating      (number 1-5)
+    verified    (boolean)
+    duplicate   (boolean) true on the second pass
+    attributes  (string)  block.shopify_attributes, block source only
+{%- endcomment -%}
+
+{%- liquid
+  assign stars = rating | plus: 0
+  if stars < 1 or stars > 5
+    assign stars = 5
+  endif
+-%}
+
+<article
+  class="glass-2 rcard"
+  {% if duplicate %}aria-hidden="true"{% endif %}
+  {% unless duplicate %}{{ attributes }}{% endunless %}
+>
+  {%- comment -%}
+    The stars were a run of ★ characters with no text equivalent, so a screen
+    reader read "black star black star black star…". The glyphs stay exactly as
+    they were and the rating is spelled out alongside them.
+  {%- endcomment -%}
+  <div class="st" aria-hidden="true">
+    {%- for i in (1..stars) -%}★{%- endfor -%}
+  </div>
+  {%- unless duplicate -%}
+    <span class="visually-hidden">Rated {{ stars }} out of 5</span>
+  {%- endunless -%}
+
+  {%- if headline != blank -%}
+    <h3>{{ headline }}</h3>
+  {%- endif -%}
+
+  {%- if body != blank -%}
+    <p>{{ body }}</p>
+  {%- endif -%}
+
+  <div class="who">
+    {%- if verified -%}
+      {% render 'purelane-icon', icon: 'check' %}
+      <span class="visually-hidden">Verified buyer:</span>
+    {%- endif -%}
+    <b>{{ author }}</b>
+    {%- if context != blank -%}
+      <span>· {{ context }}</span>
+    {%- endif -%}
+  </div>
+</article>

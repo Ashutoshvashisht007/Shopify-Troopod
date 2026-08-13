@@ -1,0 +1,277 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-bundles.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- comment -%}
+  Build-your-bundle tiers.
+
+  Each tier points at a real bundle product, so the price, the compare-at and
+  the per-product maths all come from Shopify and the button goes somewhere
+  that can actually be bought. The row of bottles reuses the same
+  custom.combo_items metafield the combos rail reads, so a merchant who changes
+  what is in the 3-product box changes it in one place and both sections
+  follow.
+
+  The prototype had all of this typed in: "₹499", "₹897", "Flat ₹166 per
+  product" and "3" were four separate strings that could disagree with each
+  other and with the store.
+{%- endcomment -%}
+
+<section
+  class="purelane purelane-sec purelane-bundles"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+>
+  <div class="wrap">
+    {%- if section.settings.title != blank or section.settings.lede != blank -%}
+      <div class="glass sec-pad rv bundle-intro">
+        <div class="panel-head">
+          {%- if section.settings.kicker != blank -%}
+            <span class="kicker">{{ section.settings.kicker }}</span>
+          {%- endif -%}
+          {%- if section.settings.title != blank -%}
+            <h2 class="d2">{{ section.settings.title }}</h2>
+          {%- endif -%}
+          {%- if section.settings.lede != blank -%}
+            <p class="lede">{{ section.settings.lede }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="tiers" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bundle = block.settings.bundle_product
+            assign items = bundle.metafields.custom.combo_items.value
+
+            assign qty = block.settings.quantity
+            if qty == 0 and items.size > 0
+              assign qty = items.size
+            endif
+
+            assign price = bundle.price
+            assign compare = bundle.compare_at_price
+
+            if compare <= price and items.size > 0
+              assign compare = 0
+              for item in items
+                assign compare = compare | plus: item.price
+              endfor
+            endif
+
+            assign per_unit = 0
+            if qty > 0 and price > 0
+              assign per_unit = price | divided_by: qty
+            endif
+
+            assign delay = forloop.index0 | modulo: 4
+          -%}
+
+          <li>
+            <article
+              class="glass tier rv{% if delay > 0 %} rv-d{{ delay }}{% endif %}{% if block.settings.highlight %} best{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.tag != blank -%}
+                <span class="tag">{{ block.settings.tag }}</span>
+              {%- endif -%}
+
+              {%- if items.size > 0 -%}
+                <div class="tierpix{% if items.size > 3 %} five{% endif %}" aria-hidden="true">
+                  {%- for item in items limit: 5 -%}
+                    {% render 'purelane-product-media', product: item, sizes: '70px' %}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+
+              {%- comment -%}
+                The quantity is the loudest thing on the card, so it carries the
+                tier's accessible name. "3 Products" as two stacked pieces of
+                text reads as "3" then "Products" — fine visually, but the h3
+                gives the card a real heading in the outline.
+              {%- endcomment -%}
+              <h3 class="qty">
+                {{ qty }}<small>Product{% unless qty == 1 %}s{% endunless %}</small>
+              </h3>
+
+              {%- if price > 0 -%}
+                <div class="price">
+                  {{ price | money_without_trailing_zeros }}
+                  {%- if compare > price -%}
+                    <s>
+                      <span class="visually-hidden">Regular price</span>
+                      {{ compare | money_without_trailing_zeros }}
+                    </s>
+                  {%- endif -%}
+                </div>
+
+                {%- if per_unit > 0 -%}
+                  <p class="body-s per-unit">
+                    Flat {{ per_unit | money_without_trailing_zeros }} per product
+                  </p>
+                {%- endif -%}
+              {%- elsif request.design_mode -%}
+                <p class="body-s per-unit">Pick a bundle product to show a price.</p>
+              {%- endif -%}
+
+              {%- assign perks = block.settings.perks | newline_to_br | split: '<br />' -%}
+              {%- if perks.size > 0 -%}
+                <ul role="list">
+                  {%- for perk in perks -%}
+                    {%- assign line = perk | strip -%}
+                    {%- if line != blank -%}
+                      <li>{% render 'purelane-icon', icon: 'check' %}{{ line }}</li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+              {%- liquid
+                assign cta_url = block.settings.cta_link | default: bundle.url
+                assign cta_label = block.settings.cta_label | default: 'Build this box'
+              -%}
+
+              {%- if bundle != blank and bundle.available == false -%}
+                <button type="button" class="btn btn-ghost" disabled>
+                  Sold out<span class="visually-hidden"> — {{ block.settings.tag }}</span>
+                </button>
+              {%- elsif cta_url != blank -%}
+                <a
+                  class="btn {% if block.settings.highlight %}btn-primary{% else %}btn-ghost{% endif %}"
+                  href="{{ cta_url }}"
+                >
+                  {{ cta_label }}
+                  <span class="visually-hidden"> — {{ qty }} product bundle</span>
+                  {%- if block.settings.highlight %}{% render 'purelane-icon', icon: 'arrow' %}{% endif -%}
+                </a>
+              {%- endif -%}
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif request.design_mode -%}
+      <p class="purelane-empty">Add a tier to get started.</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane bundles",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Build your bundle"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "One box. Every room."
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "default": "bundles"
+    },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Tier name",
+          "default": "Starter"
+        },
+        {
+          "type": "product",
+          "id": "bundle_product",
+          "label": "Bundle product",
+          "info": "Price, compare-at price, availability, the bottles shown and the button link all come from this product."
+        },
+        {
+          "type": "range",
+          "id": "quantity",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "label": "Products in the box",
+          "info": "0 counts the bundle product's combo items instead.",
+          "default": 0
+        },
+        {
+          "type": "textarea",
+          "id": "perks",
+          "label": "Perks",
+          "info": "One per line.",
+          "default": "Pick any two products\nFree shipping across India"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight this tier",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Button label",
+          "default": "Build this box"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "Button link",
+          "info": "Defaults to the bundle product page."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane bundles",
+      "blocks": [
+        { "type": "tier", "settings": { "tag": "Starter", "perks": "Pick any two products\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Most popular", "highlight": true, "perks": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Whole home", "perks": "Pick any five products\nEvery room in one order\nFree shipping across India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,421 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign badges = section.blocks | where: 'type', 'badge'
+  assign slides = section.blocks | where: 'type', 'slide'
+-%}
+
+<section
+  class="purelane purelane-hero"
+  data-scene="{{ section.settings.scene }}"
+  style="--hero-min-height: {{ section.settings.min_height }}svh;"
+>
+  <div class="hero-grid">
+    {%- comment -%}
+      The promise rail. Desktop shows it as a vertical glass strip beside the
+      product; below 900px the same blocks render as the horizontal strip under
+      the CTAs. The prototype duplicated the copy in two hardcoded lists, which
+      is two places for a merchant to forget to update — one loop, two layouts.
+    {%- endcomment -%}
+    {%- if badges.size > 0 -%}
+      <div class="badges glass-2" role="list" aria-label="Product promises">
+        {%- for block in badges -%}
+          <div class="badge" role="listitem" {{ block.shopify_attributes }}>
+            <span class="bi">{% render 'purelane-icon', icon: block.settings.icon %}</span>
+            <span>{{ block.settings.text }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hero-copy">
+      {%- comment -%}
+        h1 ships with .in already applied. It is the LCP element — holding it at
+        opacity:0 until an IntersectionObserver fires would push Largest
+        Contentful Paint back by the length of the reveal transition for no
+        visual gain, since it is above the fold on every viewport.
+      {%- endcomment -%}
+      {%- if section.settings.heading != blank or section.settings.heading_accent != blank -%}
+        <h1 class="d1 rv in">
+          {{- section.settings.heading | newline_to_br -}}
+          {%- if section.settings.heading_accent != blank -%}
+            {% if section.settings.heading != blank %}<br>{% endif %}
+            <span class="lime">{{ section.settings.heading_accent }}</span>
+          {%- endif -%}
+        </h1>
+      {%- endif -%}
+
+      <div class="rule rv rv-d1" aria-hidden="true">
+        <i></i>
+        {% render 'purelane-icon', icon: 'leaf' %}
+        <i></i>
+      </div>
+
+      {%- if section.settings.lede != blank -%}
+        <div class="lede rv rv-d2">{{ section.settings.lede }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_primary_label != blank or section.settings.cta_secondary_label != blank -%}
+        <div class="hero-cta rv rv-d3">
+          {%- if section.settings.cta_primary_label != blank -%}
+            <a class="btn btn-primary" href="{{ section.settings.cta_primary_link | default: '#' }}">
+              {{ section.settings.cta_primary_label }}
+              {% render 'purelane-icon', icon: 'arrow' %}
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.cta_secondary_label != blank -%}
+            <a class="btn btn-ghost" href="{{ section.settings.cta_secondary_link | default: '#' }}">
+              {{ section.settings.cta_secondary_label }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if badges.size > 0 -%}
+        <div class="badgestrip rv rv-d4" role="list" aria-hidden="true">
+          {%- for block in badges -%}
+            <div role="listitem" {{ block.shopify_attributes }}>
+              {% render 'purelane-icon', icon: block.settings.icon %}
+              {{ block.settings.short_text | default: block.settings.text | strip_newlines }}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if slides.size > 0 -%}
+      {%- comment -%}
+        The product stage. A custom element rather than an id-addressed script:
+        two hero sections on one page each drive their own, and a hero added in
+        the theme editor initialises itself on insert.
+      {%- endcomment -%}
+      <purelane-carousel
+        class="hero-prod"
+        data-purelane-parallax
+        data-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
+      >
+        <div class="hstage">
+          {%- for block in slides -%}
+            {%- liquid
+              assign p1 = block.settings.product_1
+              assign p2 = block.settings.product_2
+              assign p3 = block.settings.product_3
+
+              assign count = 0
+              if p1 != blank
+                assign count = count | plus: 1
+              endif
+              if p2 != blank
+                assign count = count | plus: 1
+              endif
+              if p3 != blank
+                assign count = count | plus: 1
+              endif
+
+              # Price source: a real bundle product if the merchant picked one,
+              # otherwise the sum of what is on the slide. Either way the number
+              # is Shopify's, never typed into the theme.
+              assign price_product = block.settings.price_product
+              if price_product != blank
+                assign slide_price = price_product.price
+                assign slide_compare = price_product.compare_at_price | default: price_product.price
+              else
+                assign slide_price = 0
+                assign slide_compare = 0
+                if p1 != blank
+                  assign slide_price = slide_price | plus: p1.price
+                  assign p1_compare = p1.compare_at_price | default: p1.price
+                  assign slide_compare = slide_compare | plus: p1_compare
+                endif
+                if p2 != blank
+                  assign slide_price = slide_price | plus: p2.price
+                  assign p2_compare = p2.compare_at_price | default: p2.price
+                  assign slide_compare = slide_compare | plus: p2_compare
+                endif
+                if p3 != blank
+                  assign slide_price = slide_price | plus: p3.price
+                  assign p3_compare = p3.compare_at_price | default: p3.price
+                  assign slide_compare = slide_compare | plus: p3_compare
+                endif
+              endif
+            -%}
+
+            <div
+              class="hslide hs{{ count }}{% if forloop.first %} on{% endif %}"
+              id="hslide-{{ section.id }}-{{ forloop.index }}"
+              role="tabpanel"
+              aria-labelledby="hdot-{{ section.id }}-{{ forloop.index }}"
+              aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+              data-slide
+              data-slide-label="{{ block.settings.label | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- comment -%}
+                Three fixed slots rather than a loop: Liquid has no way to build
+                an array of objects from separate product pickers, and three
+                render calls read better than the string-splitting workaround.
+                The first image of the first slide is the hero art and the LCP
+                candidate on mobile, so only that one loads eagerly.
+              {%- endcomment -%}
+              {% render 'purelane-hero-slot', product: p1, position: 'a', slot: 1, lcp: forloop.first %}
+              {% render 'purelane-hero-slot', product: p2, position: 'b', slot: 2 %}
+              {% render 'purelane-hero-slot', product: p3, position: 'c', slot: 3 %}
+
+              {%- if block.settings.label != blank or slide_price > 0 -%}
+                <div class="glass-2 ptag">
+                  {%- if block.settings.label != blank -%}
+                    <span class="lbl">{{ block.settings.label }}</span>
+                  {%- endif -%}
+
+                  {%- if slide_price > 0 -%}
+                    <span class="val">
+                      <strong>{{ slide_price | money_without_trailing_zeros }}</strong>
+                      {%- if slide_compare > slide_price -%}
+                        <s>
+                          <span class="visually-hidden">Regular price</span>
+                          {{ slide_compare | money_without_trailing_zeros }}
+                        </s>
+                      {%- endif -%}
+                    </span>
+
+                    {%- if slide_compare > slide_price -%}
+                      {%- liquid
+                        assign diff = slide_compare | minus: slide_price
+                        assign pct = diff | times: 100.0 | divided_by: slide_compare | round
+                      -%}
+                      <span class="cut">
+                        {%- if block.settings.saving_style == 'amount' -%}
+                          Save {{ diff | money_without_trailing_zeros }}
+                        {%- else -%}
+                          {{ pct }}% off
+                        {%- endif -%}
+                      </span>
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if slides.size > 1 -%}
+          <div class="hdots" role="tablist" aria-label="Choose a bundle size">
+            {%- for block in slides -%}
+              <button
+                type="button"
+                id="hdot-{{ section.id }}-{{ forloop.index }}"
+                class="{% if forloop.first %}on{% endif %}"
+                role="tab"
+                aria-controls="hslide-{{ section.id }}-{{ forloop.index }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                data-dot
+              >
+                <span class="visually-hidden">
+                  {{- block.settings.label | default: forloop.index -}}
+                </span>
+              </button>
+            {%- endfor -%}
+          </div>
+
+          {%- comment -%}
+            Auto-advancing content has to announce itself to assistive tech, and
+            the prototype's version was silent.
+          {%- endcomment -%}
+          <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
+        {%- endif -%}
+      </purelane-carousel>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "info": "One line per line break.",
+      "default": "Clean\nThat"
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "Accent line",
+      "info": "Shown in the brand accent colour on its own line.",
+      "default": "Lasts"
+    },
+    {
+      "type": "richtext",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "<p>Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "cta_primary_label",
+      "label": "Primary button",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "cta_primary_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "cta_secondary_label",
+      "label": "Secondary button",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 60,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Height of viewport",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "label": "Seconds between slides",
+      "info": "Set to 0 to advance only on click. Auto-advance is always off for visitors who have asked for reduced motion.",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "info": "Position in the scroll-driven backdrop, shallow to deep.",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Promise",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "no-chem", "label": "No chemicals" },
+            { "value": "check", "label": "Check" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Label",
+          "info": "Line breaks are kept in the desktop rail.",
+          "default": "Plant\npowered"
+        },
+        {
+          "type": "text",
+          "id": "short_text",
+          "label": "Short label",
+          "info": "Used in the narrow strip on mobile. Falls back to the label above."
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Product slide",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Slide label",
+          "default": "Single bottle"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3"
+        },
+        {
+          "type": "product",
+          "id": "price_product",
+          "label": "Price comes from",
+          "info": "Pick the bundle product this slide sells. Leave empty to add up the products above."
+        },
+        {
+          "type": "select",
+          "id": "saving_style",
+          "label": "Show saving as",
+          "options": [
+            { "value": "percent", "label": "Percentage off" },
+            { "value": "amount", "label": "Amount saved" }
+          ],
+          "default": "percent"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "text": "Plant\npowered", "short_text": "Plant powered" } },
+        { "type": "badge", "settings": { "icon": "shield", "text": "Safe for\nkids & pets", "short_text": "Kids & pet safe" } },
+        { "type": "badge", "settings": { "icon": "no-chem", "text": "Zero harsh\nchemicals", "short_text": "Zero harsh chem" } },
+        { "type": "slide", "settings": { "label": "Single bottle", "saving_style": "percent" } },
+        { "type": "slide", "settings": { "label": "Any 2 products", "saving_style": "amount" } },
+        { "type": "slide", "settings": { "label": "Any 3 products", "saving_style": "amount" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

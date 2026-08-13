@@ -279,6 +279,53 @@
   }
 
   /* ----------------------------------------------------------------------
+     <purelane-marquee>
+     The reviews rail. The animation itself is CSS; this only owns the pause
+     control, which WCAG 2.2.2 requires for anything that moves for more than
+     five seconds and which the prototype did not have.
+     ---------------------------------------------------------------------- */
+
+  var PurelaneMarquee = (function () {
+    function PurelaneMarquee() {
+      return Reflect.construct(HTMLElement, [], PurelaneMarquee);
+    }
+
+    PurelaneMarquee.prototype = Object.create(HTMLElement.prototype);
+    PurelaneMarquee.prototype.constructor = PurelaneMarquee;
+    Object.setPrototypeOf(PurelaneMarquee, HTMLElement);
+
+    PurelaneMarquee.prototype.connectedCallback = function () {
+      this.toggle = this.querySelector('[data-marquee-toggle]');
+      if (!this.toggle) return;
+
+      this.label = this.querySelector('[data-marquee-label]');
+      this.onToggle = this.onToggle.bind(this);
+      this.toggle.addEventListener('click', this.onToggle);
+      this.setPaused(false);
+    };
+
+    PurelaneMarquee.prototype.disconnectedCallback = function () {
+      if (this.toggle) this.toggle.removeEventListener('click', this.onToggle);
+    };
+
+    PurelaneMarquee.prototype.onToggle = function () {
+      this.setPaused(this.getAttribute('data-paused') !== 'true');
+    };
+
+    PurelaneMarquee.prototype.setPaused = function (paused) {
+      this.setAttribute('data-paused', paused ? 'true' : 'false');
+      this.toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      if (this.label) this.label.textContent = paused ? 'Play' : 'Pause';
+    };
+
+    return PurelaneMarquee;
+  })();
+
+  if (!window.customElements.get('purelane-marquee')) {
+    window.customElements.define('purelane-marquee', PurelaneMarquee);
+  }
+
+  /* ----------------------------------------------------------------------
      Hero parallax
      Scroll-linked transform on the hero product stage. Writes only — no
      geometry is read in the frame callback, so it costs no forced layout.

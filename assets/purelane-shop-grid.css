@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Purelane — shop grid
+   The card is shared with the combos rail, so everything here is either grid
+   geometry or card internals. Both come from the prototype's .shelf / .card.
+   ========================================================================== */
+
+.purelane-shop .shelf {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 860px) {
+  .purelane-shop .shelf { grid-template-columns: repeat(4, 1fr); }
+}
+
+.purelane-shop .shelf > li { display: flex; }
+
+/* ---------- CARD ---------- */
+.purelane .card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  transition: 0.4s var(--ease);
+}
+
+.purelane .card:hover { transform: translateY(-5px); }
+
+/* Keep the lift off anything that would rather not move. */
+@media (prefers-reduced-motion: reduce) {
+  .purelane .card:hover { transform: none; }
+}
+
+.purelane .card .shot {
+  height: 150px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(236, 230, 247, 0.12), rgba(75, 58, 143, 0.2));
+  border: 1px solid rgba(236, 230, 247, 0.14);
+}
+
+.purelane .card .shot img {
+  height: 122px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.purelane .card .pill {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(23, 16, 43, 0.6);
+  border: 1px solid rgba(240, 160, 60, 0.32);
+  color: var(--accent);
+}
+
+/* Sold out is a state, not a promotion — it should not read as a sale badge. */
+.purelane .card .pill-out {
+  border-color: rgba(236, 230, 247, 0.32);
+  color: var(--paper-2);
+}
+
+.purelane .card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--surface);
+  line-height: 1.2;
+  margin: 0 0 7px;
+  /* Long titles wrap rather than truncate — nothing is hidden from the
+     customer, and the price/CTA below stay aligned because .pr carries
+     margin-top:auto. */
+  overflow-wrap: anywhere;
+}
+
+.purelane .card-title a { display: block; }
+
+.purelane .card-vendor {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  margin: 0 0 8px;
+}
+
+.purelane .card .rate {
+  font-size: 11.5px;
+  color: var(--paper-2);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.purelane .card .rate b { color: var(--accent); font-weight: 700; }
+
+.purelane .card .pr {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.purelane .card .pr strong {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.purelane .card .pr s { font-size: 12px; color: var(--paper-3); }
+
+.purelane .card .pr em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.purelane .purelane-price-from {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  margin-right: 4px;
+}
+
+.purelane .card .card-form { margin: 0; }
+.purelane .card .btn { width: 100%; justify-content: center; }
+
+/* ---------- MISSING IMAGE ---------- */
+.purelane .purelane-media-empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  align-content: center;
+  width: 100%;
+  height: 122px;
+  padding: 12px;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(236, 230, 247, 0.06);
+  border: 1px dashed rgba(236, 230, 247, 0.26);
+  color: var(--accent);
+}
+
+.purelane .purelane-media-empty svg { width: 22px; height: 22px; }
+
+.purelane .purelane-media-empty span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+.purelane .shelf-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.purelane-empty {
+  text-align: center;
+  padding: 40px 18px;
+  color: var(--paper-3);
+  font-size: 13px;
+  border: 1px dashed rgba(236, 230, 247, 0.24);
+  border-radius: var(--r-sm);
+}
+
+@media (max-width: 760px) {
+  .purelane .card .shot { height: 126px; }
+  .purelane .card .shot img { height: 108px; }
+  .purelane .purelane-media-empty { height: 108px; }
+}

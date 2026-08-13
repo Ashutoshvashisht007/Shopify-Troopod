@@ -8,6 +8,21 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Purelane",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Controls the Purelane brand layer: the Outfit/Inter faces and the scrolling scene backdrop the Purelane sections sit on. Turn it off to render the store as stock Dawn."
+      },
+      {
+        "type": "checkbox",
+        "id": "purelane_enabled",
+        "label": "Enable Purelane brand layer",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {

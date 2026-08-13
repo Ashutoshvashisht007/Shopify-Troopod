@@ -18,8 +18,8 @@
   assign inter_url = 'purelane-inter.woff2' | asset_url
 -%}
 
-<link rel="preload" as="font" type="font/woff2" href="{{ outfit_url }}" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="{{ inter_url }}" crossorigin>
+{{ outfit_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{{ inter_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
 <style>
   @font-face {

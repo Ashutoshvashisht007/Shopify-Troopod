@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Purelane — reviews rail
+   Auto-scrolling marquee under the hero. Geometry from the prototype; the
+   duration is a section setting and the rail degrades to a normal swipeable
+   list when motion is unwelcome.
+   ========================================================================== */
+
+.purelane-reviews.revband { padding: var(--sec-y) 0; }
+
+.purelane-reviews .revhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.purelane-reviews .revhead .agg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+
+.purelane-reviews .revhead .agg b {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+
+.purelane-reviews .revhead .st {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.purelane-reviews .revrail {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.purelane-reviews .revtrack {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: pl-marq var(--marquee-duration, 52s) linear infinite;
+}
+
+.purelane-reviews .revrail:hover .revtrack,
+.purelane-reviews .revrail:focus-within .revtrack,
+.purelane-reviews .revrail[data-paused="true"] .revtrack {
+  animation-play-state: paused;
+}
+
+@keyframes pl-marq {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.purelane-reviews .rcard {
+  flex: 0 0 auto;
+  width: 284px;
+  padding: 15px 17px;
+  border-radius: 18px;
+}
+
+.purelane-reviews .rcard .st {
+  color: var(--accent);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  margin-bottom: 9px;
+}
+
+.purelane-reviews .rcard h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--surface);
+  margin: 0 0 7px;
+}
+
+.purelane-reviews .rcard p {
+  font-size: 12.6px;
+  color: var(--paper-2);
+  line-height: 1.52;
+  margin: 0 0 11px;
+}
+
+.purelane-reviews .rcard .who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+.purelane-reviews .rcard .who b { color: var(--surface); font-weight: 700; }
+
+.purelane-reviews .rcard .who svg {
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* ---------- PAUSE CONTROL ---------- */
+.purelane-reviews .revpause {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+  background: rgba(23, 16, 43, 0.66);
+  border: 1px solid rgba(236, 230, 247, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  /* Visible on hover/focus so it never competes with the design, but always
+     reachable by keyboard and always hit-testable on touch. */
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.purelane-reviews .revrail:hover .revpause,
+.purelane-reviews .revpause:focus-visible,
+.purelane-reviews .revrail[data-paused="true"] .revpause {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .purelane-reviews .revpause { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .purelane-reviews .rcard { width: 250px; padding: 13px 14px; }
+  .purelane-reviews .revtrack { animation-duration: calc(var(--marquee-duration, 52s) * 0.77); }
+}
+
+/* Nothing should move on its own here. The rail becomes an ordinary
+   horizontally scrollable list, so every review is still reachable — stopping
+   the animation on its own would strand half of them off-screen. */
+@media (prefers-reduced-motion: reduce) {
+  .purelane-reviews .revrail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .purelane-reviews .revtrack { animation: none; }
+  .purelane-reviews .rcard { scroll-snap-align: start; }
+  .purelane-reviews .revpause { display: none; }
+}

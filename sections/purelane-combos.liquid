@@ -1,0 +1,254 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-combos.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- comment -%}
+  Best-selling combos.
+
+  A combo is a real product in the store, not a piece of theme configuration:
+  it has its own price, compare-at price, inventory and product page. What it
+  contains comes from a list.product_reference metafield (custom.combo_items),
+  so the little stack of bottles on the card is the actual contents of the
+  bundle and the "3 products" count can never drift from it.
+
+  That means the merchant adds a combo by creating a product and tagging it
+  into a collection — no theme edit, and the combo works everywhere else on the
+  store too.
+{%- endcomment -%}
+
+{%- liquid
+  assign source = section.settings.collection
+  assign limit = section.settings.combos_to_show
+-%}
+
+<section
+  class="purelane purelane-sec purelane-combos"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+>
+  <div class="wrap">
+    {% render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      title: section.settings.title,
+      lede: section.settings.lede
+    %}
+
+    {%- if source.products.size > 0 -%}
+      <ul class="comborail rv" role="list">
+        {%- for combo in source.products limit: limit -%}
+          {%- liquid
+            assign items = combo.metafields.custom.combo_items.value
+            assign flag = combo.metafields.custom.flag.value
+            assign fine = combo.metafields.custom.fine_print.value
+            assign blurb = combo.metafields.custom.blurb.value | default: combo.description
+
+            assign price = combo.price
+            assign compare = combo.compare_at_price
+
+            # If no compare-at is set on the bundle, fall back to what the same
+            # products would cost bought separately. That is the number the
+            # saving is actually claiming, and it stays honest automatically
+            # when a component price changes.
+            if compare <= price and items.size > 0
+              assign compare = 0
+              for item in items
+                assign compare = compare | plus: item.price
+              endfor
+            endif
+
+            assign saving = 0
+            if compare > price
+              assign saving = compare | minus: price
+            endif
+          -%}
+
+          <li>
+            <article class="glass combo{% if flag != blank %} hero-combo{% endif %}">
+              <div class="tray">
+                {%- if saving > 0 -%}
+                  <span class="save">You save {{ saving | money_without_trailing_zeros }}</span>
+                {%- endif -%}
+
+                {%- if flag != blank -%}
+                  <span class="flag">{{ flag }}</span>
+                {%- endif -%}
+
+                {%- if items.size > 0 -%}
+                  <div class="stack">
+                    {%- for item in items -%}
+                      <span class="it">
+                        {% render 'purelane-product-media',
+                          product: item,
+                          sizes: '80px'
+                        %}
+                        <span>
+                          {{- item.metafields.custom.benefit.value | default: item.title -}}
+                        </span>
+                      </span>
+
+                      {%- unless forloop.last -%}
+                        <span class="plus" aria-hidden="true">+</span>
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <div class="body">
+                <h3>
+                  <a href="{{ combo.url }}">{{ combo.title }}</a>
+                </h3>
+
+                {%- if items.size > 0 -%}
+                  <div class="cnt">{{ items.size }} products</div>
+                {%- endif -%}
+
+                {%- if blurb != blank -%}
+                  <p class="inc">{{ blurb | strip_html | truncatewords: 34 }}</p>
+                {%- endif -%}
+
+                <div class="prow">
+                  <strong>{{ price | money_without_trailing_zeros }}</strong>
+                  {%- if compare > price -%}
+                    <s>
+                      <span class="visually-hidden">Regular price</span>
+                      {{ compare | money_without_trailing_zeros }}
+                    </s>
+                    <em>Save {{ saving | money_without_trailing_zeros }}</em>
+                  {%- endif -%}
+                </div>
+
+                {%- if fine != blank -%}
+                  <div class="fine">{{ fine }}</div>
+                {%- endif -%}
+
+                {%- if combo.available -%}
+                  <a class="btn btn-ghost" href="{{ combo.url }}">
+                    {{ section.settings.cta_label | default: 'Shop bundle' }}
+                    <span class="visually-hidden"> — {{ combo.title }}</span>
+                    {% render 'purelane-icon', icon: 'arrow' %}
+                  </a>
+                {%- else -%}
+                  <button type="button" class="btn btn-ghost" disabled>
+                    Sold out<span class="visually-hidden"> — {{ combo.title }}</span>
+                  </button>
+                {%- endif -%}
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- comment -%}
+        The swipe hint is decorative on touch and meaningless with a keyboard,
+        where the rail is traversed by tabbing. aria-hidden, and hidden outright
+        on pointer-precise devices where there is nothing to swipe.
+      {%- endcomment -%}
+      <div class="swipecue" aria-hidden="true">
+        {% render 'purelane-icon', icon: 'arrow' %}
+        {{ section.settings.swipe_hint }}
+      </div>
+
+      {%- if section.settings.rail_note != blank -%}
+        <p class="railnote">{{ section.settings.rail_note }}</p>
+      {%- endif -%}
+
+    {%- elsif request.design_mode -%}
+      <p class="purelane-empty">
+        Pick a collection of combo products. Each one shows what it contains from
+        its <code>custom.combo_items</code> metafield.
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane combos",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Pre-built to save you money"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Best selling combos"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Combo collection",
+      "info": "Each product here becomes a card. Its contents come from the product's combo items metafield."
+    },
+    {
+      "type": "range",
+      "id": "combos_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "Combos to show",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Shop bundle"
+    },
+    {
+      "type": "text",
+      "id": "swipe_hint",
+      "label": "Swipe hint",
+      "default": "Swipe for more combos"
+    },
+    {
+      "type": "textarea",
+      "id": "rail_note",
+      "label": "Note under the rail",
+      "default": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "default": "combos"
+    },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "3"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane combos"
+    }
+  ]
+}
+{% endschema %}
