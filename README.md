@@ -9,7 +9,7 @@ range strip, why-bundles, categories, trust bar, signup, footer and sticky CTA.
 |---|---|
 | **Store** | `purelane-assignment-lyw1aoer.myshopify.com` |
 | **Storefront password** | `tangew` |
-| **Theme** | Purelane (Dawn 16 build) — `#165471322347` |
+| **Theme** | Purelane (Dawn 16 build) — `#165471322347`, published/live |
 | **Build notes** | [NOTES.md](NOTES.md) |
 | **AI workflow notes** | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
 | **Definitions** | [metafields/definitions.json](metafields/definitions.json) |
@@ -85,9 +85,23 @@ Catalogue lives in [`scripts/seed-data.json`](scripts/seed-data.json); product
 artwork in `scripts/art/` — decoded from the prototype's own base64 CSS
 variables and rasterised, so the store uses the artwork the design specifies.
 
-## Known settings dependency
+**Not covered by the script:** the four navigation menus the header and footer
+read (`main-menu`, `footer-shop`, `footer-about`, `footer-policies`). They were
+created directly against the Admin API and exist on the dev store; folding them
+into `seed.mjs` is a small addition still on the list.
 
-Store currency is INR, but the money format is `Rs. {{amount}}`, so prices
-render "Rs. 200" where the design shows "₹200". Change it under
-**Settings → Store details → Currency formatting** — there is no Admin API
-mutation for it. See [NOTES.md](NOTES.md) §3.
+## Store settings this build depends on
+
+Two settings are part of the setup because Shopify exposes no Admin API
+mutation for either — both are already applied on the dev store:
+
+| Setting | Value | Where |
+|---|---|---|
+| Store currency | `INR` | Settings → Store details |
+| Currency formatting | `₹{{amount}}` / `₹{{amount}} INR` | Settings → Store details → Currency formatting |
+
+The theme prints prices with `money_without_trailing_zeros`, which reads the
+*HTML without currency* format and drops `.00` itself — so whole prices render
+`₹200` as the design shows, while a price with paise still renders `₹200.50`
+correctly. Setting the base format to `{{amount_no_decimals}}` would round
+paise away, so it deliberately uses `{{amount}}`.

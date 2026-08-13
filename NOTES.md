@@ -290,12 +290,18 @@ Every section has a preset, `disabled_on` header/footer groups, and blocks with
 
 ## 3. Known gaps, and what I'd do with more time
 
-**Money format.** The store is INR, but its format is `Rs. {{amount}}`, so
-prices render "Rs. 200" where the design shows "₹200". Numbers, percentages and
-savings are all correct. This is **Settings → Store details → Currency
-formatting** — there is no Admin API mutation for it (I checked all 483), and
-overriding the symbol in Liquid would mean not using the platform's money
-filter, which seemed worse than one settings change.
+**Currency needed two manual settings, and that is worth knowing.** The store
+is INR with the format `₹{{amount}}`, and prices render `₹200 / ₹299 / 33% off`
+as the design specifies. Neither could be scripted: of the 483 Admin API
+mutations there is none for shop currency and none for currency formatting, so
+both are Settings → Store details changes. The alternative — hardcoding `₹` in
+Liquid — would mean abandoning the platform's money filter, which is worse than
+two settings changes on a store that is set up once.
+
+**Navigation menus are not in the seed script.** `main-menu`, `footer-shop`,
+`footer-about` and `footer-policies` were created directly against the Admin
+API. They exist on the dev store, but `scripts/seed.mjs` does not yet recreate
+them, so the repo is not quite a one-command rebuild of the whole store.
 
 **The fold** is now correct: the Purelane header is `position: fixed` and
 overlaps the `100svh` hero exactly as the prototype's does, so the CTAs land
