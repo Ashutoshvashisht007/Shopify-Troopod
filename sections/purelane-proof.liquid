@@ -1,0 +1,159 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign source = section.settings.collection
+  assign stats = section.blocks | where: 'type', 'stat'
+  assign rotator = section.settings.products_to_show
+-%}
+
+<section
+  class="purelane purelane-sec purelane-proof"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'Proof' | escape }}"
+>
+  <div class="wrap">
+    <div class="glass sec-pad rv">
+      <div class="proof">
+        <div class="proof-l">
+          {%- if section.settings.kicker != blank -%}
+            <span class="kicker">{{ section.settings.kicker }}</span>
+          {%- endif -%}
+          {%- if section.settings.title != blank -%}
+            <h2 class="d2">{{ section.settings.title }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <p class="body-s proof-text">{{ section.settings.text }}</p>
+          {%- endif -%}
+          {%- if section.settings.cta_label != blank -%}
+            <a class="btn btn-primary" href="{{ section.settings.cta_link | default: '#' }}">
+              {{ section.settings.cta_label }}
+              {% render 'purelane-icon', icon: 'arrow' %}
+            </a>
+          {%- endif -%}
+        </div>
+
+        {%- if source.products.size > 0 -%}
+          {%- comment -%}
+            The rotator cycles the range. The prototype animated bare <i> dots
+            that could not be clicked or focused; this is the same carousel
+            component the hero uses, so it has real buttons, keyboard support,
+            pause-on-hover and reduced-motion handling for free.
+          {%- endcomment -%}
+          <purelane-carousel
+            class="glass-2 rot"
+            data-interval="{{ section.settings.rotate_interval | times: 1000 }}"
+          >
+            <div class="frame">
+              {%- for product in source.products limit: rotator -%}
+                <span
+                  class="pimg{% if forloop.first %} on{% endif %}"
+                  data-slide
+                  data-slide-label="{{ product.title | escape }}"
+                  data-slide-note="{{ product.metafields.custom.benefit.value | escape }}"
+                  aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+                >
+                  {% render 'purelane-product-media', product: product, sizes: '200px' %}
+                </span>
+              {%- endfor -%}
+            </div>
+
+            <p class="cap">
+              <b data-caption-title>{{ source.products.first.title }}</b>
+              <span data-caption-note>
+                {{- source.products.first.metafields.custom.benefit.value -}}
+              </span>
+            </p>
+
+            <div class="dots" role="tablist" aria-label="Choose a product">
+              {%- for product in source.products limit: rotator -%}
+                <button
+                  type="button"
+                  role="tab"
+                  class="{% if forloop.first %}on{% endif %}"
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                  tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                  data-dot
+                >
+                  <span class="visually-hidden">{{ product.title }}</span>
+                </button>
+              {%- endfor -%}
+            </div>
+
+            <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
+          </purelane-carousel>
+        {%- endif -%}
+
+        {%- if stats.size > 0 -%}
+          <ul class="glass-2 stats proof-stats" role="list">
+            {%- for block in stats -%}
+              <li class="stat" {{ block.shopify_attributes }}>
+                <div class="ring">{{ block.settings.value }}</div>
+                <h3>{{ block.settings.title }}</h3>
+                <p>{{ block.settings.text }}</p>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane proof",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Why it works" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Tough on grime. Gentle on everything else." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Every formula is built on plant-derived cleansers and essential oils. It behaves exactly like the cleaner you are used to, minus the things you never signed up for." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "See the ingredient list" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "header", "content": "Rotator" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 12, "step": 1, "label": "Products to cycle", "default": 6 },
+    { "type": "range", "id": "rotate_interval", "min": 0, "max": 12, "step": 1, "unit": "s", "label": "Seconds between products", "info": "0 advances only on click. Always off for reduced motion.", "default": 3 },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "proof" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "Proof" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "99.9%" },
+        { "type": "text", "id": "title", "label": "Label", "default": "Germ kill" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Tested against germs and bacteria" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane proof",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "99.9%", "title": "Germ kill", "text": "Tested against germs and bacteria" } },
+        { "type": "stat", "settings": { "value": "0%", "title": "Sulphates", "text": "No SLS, chlorine or parabens" } },
+        { "type": "stat", "settings": { "value": "100%", "title": "Plant based", "text": "Cleansers derived from plants" } },
+        { "type": "stat", "settings": { "value": "4.8", "title": "Rated", "text": "Across 8,000+ verified reviews" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

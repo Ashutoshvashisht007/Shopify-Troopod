@@ -1,0 +1,111 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Bundle categories. Each card points at a collection and takes its picture
+  from a product in that collection, so a merchant adds a category by making a
+  collection rather than by editing the theme.
+{%- endcomment -%}
+
+<section
+  class="purelane purelane-sec purelane-categories"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'Categories' | escape }}"
+>
+  <div class="wrap">
+    {% render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      title: section.settings.title,
+      rule: false
+    %}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="cats" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign delay = forloop.index0 | modulo: 4
+            assign target = block.settings.collection
+            assign art = block.settings.product
+            if art == blank and target != blank
+              assign art = target.products.first
+            endif
+            assign url = block.settings.link | default: target.url | default: '#'
+            assign title = block.settings.title | default: target.title
+          -%}
+          <li>
+            <a
+              class="glass cat rv{% if delay > 0 %} rv-d{{ delay }}{% endif %}"
+              href="{{ url }}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="ph">
+                {%- if art != blank -%}
+                  {% render 'purelane-product-media', product: art, sizes: '(min-width: 900px) 220px, 44vw' %}
+                {%- endif -%}
+              </span>
+              <span class="txt">
+                <span class="cat-title">{{ title }}</span>
+                {%- if block.settings.text != blank -%}
+                  <span class="cat-note">{{ block.settings.text }}</span>
+                {%- endif -%}
+              </span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane categories",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Bundle categories" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Find the right bundle for you" },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "categories" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "Categories" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "limit": 8,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "product", "id": "product", "label": "Picture from", "info": "Defaults to the first product in the collection." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Defaults to the collection name." },
+        { "type": "text", "id": "text", "label": "Subtitle" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Defaults to the collection page." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane categories",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Kitchen bundle", "text": "Grease, dishes & more" } },
+        { "type": "category", "settings": { "title": "Bathroom bundle", "text": "Deep clean & disinfect" } },
+        { "type": "category", "settings": { "title": "Laundry bundle", "text": "Softer, fresher wash" } },
+        { "type": "category", "settings": { "title": "Hard water bundle", "text": "Melt away limescale" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

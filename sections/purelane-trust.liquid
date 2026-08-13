@@ -1,0 +1,78 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="purelane purelane-sec purelane-trust"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+>
+  <div class="wrap">
+    {%- if section.blocks.size > 0 -%}
+      <ul class="glass trust rv" role="list">
+        {%- for block in section.blocks -%}
+          <li class="trust-i" {{ block.shopify_attributes }}>
+            {% render 'purelane-art', art: block.settings.icon %}
+            <span>{{ block.settings.text | newline_to_br }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane trust bar",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "trust" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "claim",
+      "name": "Claim",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "plant-derived-formulas", "label": "Plant derived" },
+            { "value": "recyclable-packaging", "label": "Recyclable" },
+            { "value": "safe-for-kids-amp-pets", "label": "Kid & pet safe" },
+            { "value": "made-in-india", "label": "Made in India" }
+          ],
+          "default": "plant-derived-formulas"
+        },
+        { "type": "textarea", "id": "text", "label": "Text", "info": "Line breaks are kept.", "default": "Plant derived\nformulas" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane trust bar",
+      "blocks": [
+        { "type": "claim", "settings": { "icon": "plant-derived-formulas", "text": "Plant derived\nformulas" } },
+        { "type": "claim", "settings": { "icon": "recyclable-packaging", "text": "Recyclable\npackaging" } },
+        { "type": "claim", "settings": { "icon": "safe-for-kids-amp-pets", "text": "Safe for kids\n& pets" } },
+        { "type": "claim", "settings": { "icon": "made-in-india", "text": "Made in\nIndia" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

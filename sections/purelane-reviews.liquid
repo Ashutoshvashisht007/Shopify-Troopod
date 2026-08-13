@@ -24,6 +24,7 @@
   class="purelane purelane-sec purelane-reviews revband"
   id="{{ section.settings.anchor | default: section.id }}"
   data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: "Reviews" | escape }}"
 >
   <div class="wrap">
     <div class="revhead rv">
@@ -189,6 +190,12 @@
       "id": "anchor",
       "label": "Anchor",
       "default": "reviews"
+    },
+    {
+      "type": "text",
+      "id": "rail_label",
+      "label": "Progress rail label",
+      "default": "Reviews"
     },
     {
       "type": "select",

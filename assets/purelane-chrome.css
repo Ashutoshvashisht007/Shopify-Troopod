@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Purelane — page chrome
+   Ticker, floating nav pill, scroll progress rail, sticky mobile CTA.
+   Geometry from the prototype; colours are its V2 (light) palette.
+   ========================================================================== */
+
+/* ---------- TICKER ---------- */
+.purelane-ticker {
+  display: block;
+  position: relative;
+  z-index: 40;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(75, 58, 143, 0.12);
+  color: var(--paper-2);
+}
+
+.purelane-ticker .track {
+  display: inline-flex;
+  gap: 40px;
+  padding: 9px 20px;
+  animation: pl-tick var(--marquee-duration, 30s) linear infinite;
+}
+
+.purelane-ticker b { color: var(--leaf); font-weight: 700; }
+
+.purelane-ticker:hover .track,
+.purelane-ticker:focus-within .track,
+.purelane-ticker[data-paused="true"] .track { animation-play-state: paused; }
+
+@keyframes pl-tick {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Same WCAG 2.2.2 control as the reviews rail: anything that moves for more
+   than five seconds needs a way to stop it. */
+.purelane-ticker .tickerpause {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  /* 6px block padding puts this over the 24px minimum target size. */
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(75, 58, 143, 0.16);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.purelane-ticker:hover .tickerpause,
+.purelane-ticker .tickerpause:focus-visible,
+.purelane-ticker[data-paused="true"] .tickerpause { opacity: 1; }
+
+@media (hover: none) {
+  .purelane-ticker .tickerpause { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane-ticker { overflow-x: auto; }
+  .purelane-ticker .track { animation: none; }
+  .purelane-ticker .tickerpause { display: none; }
+}
+
+/* ---------- HEADER ---------- */
+.purelane-header {
+  position: fixed;
+  top: 38px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 0 14px;
+  transition: top 0.4s var(--ease);
+}
+
+.purelane-header.up { top: 10px; }
+
+.purelane-header .navpill {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  border-radius: 999px;
+}
+
+.purelane-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+}
+
+.purelane-header .brand .mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  background: linear-gradient(150deg, rgba(201, 118, 29, 0.2), rgba(75, 58, 143, 0.14));
+  border: 1px solid rgba(75, 58, 143, 0.18);
+  color: var(--accent);
+}
+
+.purelane-header .brand .mark svg { width: 23px; height: 23px; }
+.purelane-header .brand .txt { line-height: 1.05; }
+
+.purelane-header .brand .n1 {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 16.5px;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--surface);
+}
+
+.purelane-header .brand .n2 {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+.purelane-header .nav {
+  display: none;
+  gap: 26px;
+  margin: 0 auto;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.purelane-header .nav a {
+  color: var(--paper-2);
+  padding: 6px 0;
+  position: relative;
+  transition: 0.3s;
+}
+
+.purelane-header .nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transition: right 0.35s var(--ease);
+}
+
+.purelane-header .nav a:hover { color: var(--surface); }
+.purelane-header .nav a:hover::after,
+.purelane-header .nav a[aria-current="page"]::after { right: 0; }
+
+.purelane-header .navtools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.purelane-header .ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--paper-2);
+  transition: 0.3s;
+  position: relative;
+}
+
+.purelane-header .ico:hover { background: rgba(75, 58, 143, 0.09); color: var(--surface); }
+.purelane-header .ico svg { width: 18px; height: 18px; }
+
+.purelane-header .dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #f4fdf6;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+/* ---------- MOBILE MENU ---------- */
+.purelane-header .navmenu { position: relative; }
+.purelane-header .navmenu > summary { list-style: none; cursor: pointer; }
+.purelane-header .navmenu > summary::-webkit-details-marker { display: none; }
+.purelane-header .navmenu .burger-close { display: none; }
+.purelane-header .navmenu[open] .burger-open { display: none; }
+.purelane-header .navmenu[open] .burger-close { display: grid; }
+
+.purelane-header .navdrawer {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  min-width: 210px;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  z-index: 60;
+}
+
+.purelane-header .navdrawer nav { display: grid; }
+
+.purelane-header .navdrawer a {
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.purelane-header .navdrawer a:hover { background: rgba(75, 58, 143, 0.08); }
+
+@media (max-width: 600px) {
+  .purelane-header .ico.hide-s { display: none; }
+  .purelane-header .brand .mark { width: 34px; height: 34px; }
+  .purelane-header .brand .n1 { font-size: 14.5px; }
+  .purelane-header .brand .n2 { font-size: 7.6px; letter-spacing: 0.2em; }
+  .purelane-header .navpill { gap: 10px; padding: 8px 10px; }
+}
+
+@media (min-width: 1024px) {
+  .purelane-header .nav { display: flex; }
+  .purelane-header .navmenu { display: none; }
+}
+
+/* ---------- PROGRESS RAIL ---------- */
+.purelane-rail {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 44;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 1180px) {
+  .purelane-rail:not(:empty) { display: flex; }
+}
+
+/* Dawn's base.css hides every empty a/div/p/heading (`a:empty{display:none}`).
+   These dots are empty by design — pure paint with an aria-label — so they must
+   state a display or the whole rail silently vanishes. Same stock-Dawn rule
+   that hid the scene backdrop; see NOTES.md. */
+.purelane-rail a {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(75, 58, 143, 0.24);
+  transition: 0.3s var(--ease);
+  position: relative;
+}
+
+.purelane-rail a.on {
+  background: var(--accent);
+  box-shadow: 0 0 0 5px rgba(201, 118, 29, 0.16);
+  height: 22px;
+  border-radius: 999px;
+}
+
+/* An 8px dot is far below the minimum target size; the visual dot is
+   unchanged and the hit area around it is padded out. */
+.purelane-rail a::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- STICKY MOBILE CTA ---------- */
+.purelane-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 48;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(75, 58, 143, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.purelane-sticky .lbl { line-height: 1.2; }
+
+.purelane-sticky .lbl b {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--surface);
+}
+
+.purelane-sticky .lbl span { font-size: 10.5px; color: var(--paper-3); }
+.purelane-sticky .btn { margin-left: auto; }
+
+@media (min-width: 960px) {
+  .purelane-sticky { display: none; }
+}
+
+/* The prototype reserved room for this bar with `body { padding-bottom: 74px }`
+   — a global rule for one component, which would push every other template's
+   footer up too. Scoped to the element that actually needs it. */
+body:has(.purelane-sticky) { padding-bottom: 74px; }
+
+@media (min-width: 960px) {
+  body:has(.purelane-sticky) { padding-bottom: 0; }
+}

@@ -1,0 +1,20 @@
+{%- comment -%}
+  Scroll progress rail.
+
+  The prototype hardcoded seven dots pointing at seven anchors. Delete a
+  section and you get a dot that scrolls to nothing; add one and it is missing.
+
+  This renders empty and assets/purelane.js fills it from whatever sections are
+  actually on the page — anything carrying data-rail-label. Add, remove or
+  reorder sections in the editor and the rail follows, because it is derived
+  from the DOM rather than declared alongside it.
+
+  It is a progress indicator for a pointer device, hidden below 1180px and
+  hidden entirely when there is nothing to list.
+{%- endcomment -%}
+
+<nav
+  class="purelane purelane-rail"
+  data-purelane-rail
+  aria-label="Section progress"
+></nav>

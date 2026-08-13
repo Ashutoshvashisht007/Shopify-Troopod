@@ -7,7 +7,9 @@
 
 <section
   class="purelane purelane-hero"
+  id="{{ section.settings.anchor | default: section.id }}"
   data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: "Home" | escape }}"
   style="--hero-min-height: {{ section.settings.min_height }}svh;"
 >
   <div class="hero-grid">
@@ -309,6 +311,20 @@
       "label": "Seconds between slides",
       "info": "Set to 0 to advance only on click. Auto-advance is always off for visitors who have asked for reduced motion.",
       "default": 5
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "info": "Used by in-page links and the scroll progress rail.",
+      "default": "top"
+    },
+    {
+      "type": "text",
+      "id": "rail_label",
+      "label": "Progress rail label",
+      "info": "Name announced for this section's dot in the scroll rail. Leave empty to omit nothing — the dot is always shown.",
+      "default": "Home"
     },
     {
       "type": "select",

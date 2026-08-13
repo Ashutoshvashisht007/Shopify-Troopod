@@ -1,0 +1,126 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+<footer class="purelane purelane-footer" data-scene="{{ section.settings.scene }}">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fcol">
+        <a class="brand" href="{{ routes.root_url }}">
+          <span class="mark">{% render 'purelane-icon', icon: 'mark' %}</span>
+          <span class="txt">
+            <span class="n1">{{ section.settings.brand_name | default: shop.name }}</span>
+            {%- if section.settings.brand_tagline != blank -%}
+              <span class="n2">{{ section.settings.brand_tagline }}</span>
+            {%- endif -%}
+          </span>
+        </a>
+        {%- if section.settings.about != blank -%}
+          <p class="fabout">{{ section.settings.about }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'menu' -%}
+            <div class="fcol" {{ block.shopify_attributes }}>
+              {%- if block.settings.title != blank -%}
+                <h2 class="fcol-title">{{ block.settings.title }}</h2>
+              {%- endif -%}
+              {%- if block.settings.menu != blank -%}
+                <nav aria-label="{{ block.settings.title | escape }}">
+                  {%- for link in block.settings.menu.links -%}
+                    <a href="{{ link.url }}">{{ link.title }}</a>
+                  {%- endfor -%}
+                </nav>
+              {%- endif -%}
+            </div>
+
+          {%- when 'contact' -%}
+            <div class="fcol" {{ block.shopify_attributes }}>
+              {%- if block.settings.title != blank -%}
+                <h2 class="fcol-title">{{ block.settings.title }}</h2>
+              {%- endif -%}
+              {%- if block.settings.email != blank -%}
+                <a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a>
+              {%- endif -%}
+              {%- if block.settings.phone != blank -%}
+                <a href="tel:{{ block.settings.phone | remove: ' ' }}">{{ block.settings.phone }}</a>
+              {%- endif -%}
+              {%- if block.settings.note != blank -%}
+                <p class="fnote">{{ block.settings.note }}</p>
+              {%- endif -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="fbot">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ section.settings.legal_name | default: shop.name }}</span>
+      {%- if section.settings.policy_menu != blank -%}
+        <nav class="fpolicies" aria-label="Policies">
+          {%- for link in section.settings.policy_menu.links -%}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Purelane footer",
+  "tag": "div",
+  "class": "purelane-footer-wrapper",
+  "settings": [
+    { "type": "text", "id": "brand_name", "label": "Brand name", "default": "Purelane" },
+    { "type": "text", "id": "brand_tagline", "label": "Tagline", "default": "Clean, simply" },
+    { "type": "textarea", "id": "about", "label": "About", "default": "Effective cleaning, powered by nature. Made for Indian homes since day one." },
+    { "type": "text", "id": "legal_name", "label": "Legal name", "default": "Purelane Eco Products Private Limited" },
+    { "type": "link_list", "id": "policy_menu", "label": "Policy links", "default": "footer" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    },
+    {
+      "type": "contact",
+      "name": "Contact column",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "Get in touch" },
+        { "type": "text", "id": "email", "label": "Email", "default": "hello@purelane.com" },
+        { "type": "text", "id": "phone", "label": "Phone", "default": "+91 9930 123 234" },
+        { "type": "text", "id": "note", "label": "Note", "default": "Purelane Eco Products Pvt Ltd" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane footer",
+      "blocks": [
+        { "type": "menu", "settings": { "title": "Shop" } },
+        { "type": "menu", "settings": { "title": "About" } },
+        { "type": "contact", "settings": { "title": "Get in touch" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

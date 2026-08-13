@@ -1,0 +1,36 @@
+{{ 'purelane-chrome.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Mobile sticky CTA. Hidden from 960px up, exactly as the prototype had it.
+  The room it needs at the bottom of the page is reserved by a rule scoped to
+  this element, rather than the prototype's global body padding.
+{%- endcomment -%}
+
+{%- if section.settings.label != blank or section.settings.cta_label != blank -%}
+  <div class="purelane purelane-sticky">
+    <span class="lbl">
+      <b>{{ section.settings.label }}</b>
+      <span>{{ section.settings.sub_label }}</span>
+    </span>
+    {%- if section.settings.cta_label != blank -%}
+      <a class="btn btn-primary btn-sm" href="{{ section.settings.cta_link | default: '#' }}">
+        {{ section.settings.cta_label }}
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Purelane sticky CTA",
+  "tag": "div",
+  "class": "purelane-sticky-wrapper",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Headline", "default": "Pick any 3, pay ₹499" },
+    { "type": "text", "id": "sub_label", "label": "Sub-headline", "default": "Free shipping, always" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Build bundle" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Purelane sticky CTA" }]
+}
+{% endschema %}

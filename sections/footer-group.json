@@ -2,27 +2,59 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
-    "footer": {
-      "type": "footer",
-      "blocks": {},
-      "block_order": [],
+    "purelane-footer": {
+      "type": "purelane-footer",
       "settings": {
-        "color_scheme": "scheme-1",
-        "newsletter_enable": true,
-        "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": true,
-        "show_social": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true,
-        "payment_enable": true,
-        "show_policy": true,
-        "margin_top": 0,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "brand_name": "Purelane",
+        "brand_tagline": "Clean, simply",
+        "about": "Effective cleaning, powered by nature. Made for Indian homes since day one.",
+        "legal_name": "Purelane Eco Products Private Limited",
+        "policy_menu": "footer-policies",
+        "scene": "4"
+      },
+      "blocks": {
+        "shop": {
+          "type": "menu",
+          "settings": {
+            "title": "Shop",
+            "menu": "footer-shop"
+          }
+        },
+        "about": {
+          "type": "menu",
+          "settings": {
+            "title": "About",
+            "menu": "footer-about"
+          }
+        },
+        "contact": {
+          "type": "contact",
+          "settings": {
+            "title": "Get in touch",
+            "email": "hello@purelane.com",
+            "phone": "+91 9930 123 234",
+            "note": "Purelane Eco Products Pvt Ltd"
+          }
+        }
+      },
+      "block_order": [
+        "shop",
+        "about",
+        "contact"
+      ]
+    },
+    "purelane-sticky": {
+      "type": "purelane-sticky",
+      "settings": {
+        "label": "Pick any 3, pay ₹499",
+        "sub_label": "Free shipping, always",
+        "cta_label": "Build bundle",
+        "cta_link": "#bundles"
       }
     }
   },
   "order": [
-    "footer"
+    "purelane-footer",
+    "purelane-sticky"
   ]
 }

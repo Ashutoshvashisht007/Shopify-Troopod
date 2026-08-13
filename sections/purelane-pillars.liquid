@@ -1,0 +1,109 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="purelane purelane-sec purelane-pillars"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'How it works' | escape }}"
+>
+  <div class="wrap">
+    {% render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      title: section.settings.title,
+      lede: section.settings.lede
+    %}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="pillars" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign delay = forloop.index0 | modulo: 4 -%}
+          <li>
+            <article
+              class="glass pillar rv{% if delay > 0 %} rv-d{{ delay }}{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="pi">{% render 'purelane-art', art: block.settings.icon %}</span>
+              <h3 class="d3">{{ block.settings.title }}</h3>
+              <p class="body-s">{{ block.settings.text }}</p>
+
+              {%- if block.settings.link_label != blank -%}
+                <a class="btn btn-ghost btn-sm" href="{{ block.settings.link | default: '#' }}">
+                  {{ block.settings.link_label }}
+                  {%- comment -%}
+                    Three identical "Learn more" links in a row give a screen
+                    reader three identical destinations. The pillar name is
+                    appended so each one says where it goes.
+                  {%- endcomment -%}
+                  <span class="visually-hidden"> about {{ block.settings.title }}</span>
+                </a>
+              {%- endif -%}
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane pillars",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker" },
+    { "type": "text", "id": "title", "label": "Heading" },
+    { "type": "text", "id": "lede", "label": "Intro text" },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "how" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "How it works" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "Pillar",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "less-scrubbing", "label": "Less scrubbing" },
+            { "value": "clean-ingredients", "label": "Clean ingredients" },
+            { "value": "safe-around-everyone", "label": "Safe around everyone" }
+          ],
+          "default": "less-scrubbing"
+        },
+        { "type": "text", "id": "title", "label": "Heading", "default": "Less scrubbing" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "A foaming formulation. The foam clings to grease and lifts it, so you wipe instead of scrub." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn more" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane pillars",
+      "blocks": [
+        { "type": "pillar", "settings": { "icon": "less-scrubbing", "title": "Less scrubbing", "text": "A foaming formulation. The foam clings to grease and lifts it, so you wipe instead of scrub." } },
+        { "type": "pillar", "settings": { "icon": "clean-ingredients", "title": "Clean ingredients", "text": "No sulphates, no chlorine, no synthetic fragrance. Nothing on the label you would not want near your food." } },
+        { "type": "pillar", "settings": { "icon": "safe-around-everyone", "title": "Safe around everyone", "text": "Gentle on hands, safe around kids and pets, and it leaves no toxic residue on the surfaces you touch every day." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

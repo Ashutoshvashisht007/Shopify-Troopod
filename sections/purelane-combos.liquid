@@ -23,6 +23,7 @@
   class="purelane purelane-sec purelane-combos"
   id="{{ section.settings.anchor | default: section.id }}"
   data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: "Combos" | escape }}"
 >
   <div class="wrap">
     {% render 'purelane-section-head',
@@ -229,6 +230,12 @@
       "id": "anchor",
       "label": "Anchor",
       "default": "combos"
+    },
+    {
+      "type": "text",
+      "id": "rail_label",
+      "label": "Progress rail label",
+      "default": "Combos"
     },
     {
       "type": "select",

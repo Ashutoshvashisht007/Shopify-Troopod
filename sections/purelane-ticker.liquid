@@ -1,0 +1,90 @@
+{{ 'purelane-chrome.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Announcement ticker.
+
+  The prototype hardcoded its four messages twice, because a -50% translation
+  needs the content duplicated to loop seamlessly. Here the messages are blocks
+  and the loop runs twice over them, so a merchant edits a message once.
+
+  aria-hidden on the duplicate pass, and the whole strip is decorative
+  marketing — a screen reader gets each message once, not twice.
+{%- endcomment -%}
+
+{%- if section.blocks.size > 0 -%}
+  <purelane-marquee
+    class="purelane purelane-ticker"
+    style="--marquee-duration: {{ section.settings.speed }}s;"
+    role="group"
+    aria-label="{{ section.settings.label | default: 'Store announcements' | escape }}"
+  >
+    <div class="track">
+      {%- for pass in (1..2) -%}
+        {%- for block in section.blocks -%}
+          <span
+            {% if forloop.parentloop.last %}aria-hidden="true"{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {{ block.settings.text }}
+            {%- if block.settings.highlight != blank %}
+              <b>{{ block.settings.highlight }}</b>
+            {%- endif -%}
+          </span>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+
+    <button type="button" class="tickerpause" data-marquee-toggle>
+      <span data-marquee-label>Pause</span>
+      <span class="visually-hidden"> the announcements</span>
+    </button>
+  </purelane-marquee>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Purelane ticker",
+  "tag": "div",
+  "class": "purelane-ticker-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Accessible label",
+      "default": "Store announcements"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "s",
+      "label": "Seconds for one full loop",
+      "default": 30
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Message", "default": "Free shipping" },
+        { "type": "text", "id": "highlight", "label": "Emphasised part", "default": "on every bundle across India" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane ticker",
+      "blocks": [
+        { "type": "message", "settings": { "text": "Free shipping", "highlight": "on every bundle across India" } },
+        { "type": "message", "settings": { "text": "100% plant-based", "highlight": "and non-toxic" } },
+        { "type": "message", "settings": { "text": "Loved by", "highlight": "30,000+ happy homes" } },
+        { "type": "message", "settings": { "text": "Buy 3", "highlight": "at flat ₹499" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,92 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="purelane purelane-sec purelane-why"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'Why bundles' | escape }}"
+>
+  <div class="wrap">
+    <div class="glass sec-pad rv">
+      {% render 'purelane-section-head',
+        kicker: section.settings.kicker,
+        title: section.settings.title,
+        rule: false
+      %}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="wb" role="list">
+          {%- for block in section.blocks -%}
+            <li class="wb-i" {{ block.shopify_attributes }}>
+              <span class="ci">{% render 'purelane-art', art: block.settings.icon %}</span>
+              <h3>{{ block.settings.title }}</h3>
+              <p>{{ block.settings.text }}</p>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane why bundles",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The smarter way to shop" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Why bundles beat buying single" },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "whybundles" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "Why bundles" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reason",
+      "name": "Reason",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "save-up-to-45", "label": "Saving" },
+            { "value": "one-flat-price", "label": "Flat price" },
+            { "value": "curated-by-experts", "label": "Curated" },
+            { "value": "free-shipping-always", "label": "Free shipping" }
+          ],
+          "default": "save-up-to-45"
+        },
+        { "type": "text", "id": "title", "label": "Heading", "default": "Save up to 45%" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Versus buying the same products separately" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane why bundles",
+      "blocks": [
+        { "type": "reason", "settings": { "icon": "save-up-to-45", "title": "Save up to 45%", "text": "Versus buying the same products separately" } },
+        { "type": "reason", "settings": { "icon": "one-flat-price", "title": "One flat price", "text": "No calculators, no comparing carts" } },
+        { "type": "reason", "settings": { "icon": "curated-by-experts", "title": "Curated by experts", "text": "Products picked to work well together" } },
+        { "type": "reason", "settings": { "icon": "free-shipping-always", "title": "Free shipping always", "text": "Included on every bundle, all India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

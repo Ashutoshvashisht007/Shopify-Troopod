@@ -153,6 +153,9 @@
       this.slides = Array.prototype.slice.call(this.querySelectorAll('[data-slide]'));
       this.dots = Array.prototype.slice.call(this.querySelectorAll('[data-dot]'));
       this.status = this.querySelector('[data-carousel-status]');
+      // Optional visible caption (the proof rotator uses it).
+      this.captionTitle = this.querySelector('[data-caption-title]');
+      this.captionNote = this.querySelector('[data-caption-note]');
       this.index = 0;
       this.timer = null;
       this.visible = true;
@@ -224,8 +227,14 @@
         dot.setAttribute('tabindex', on ? '0' : '-1');
       }, this);
 
+      var label = this.slides[this.index].getAttribute('data-slide-label') || '';
+      var note = this.slides[this.index].getAttribute('data-slide-note') || '';
+
+      if (this.captionTitle) this.captionTitle.textContent = label;
+      if (this.captionNote) this.captionNote.textContent = note;
+
       if (this.status) {
-        this.status.textContent = this.slides[this.index].getAttribute('data-slide-label') || '';
+        this.status.textContent = note ? label + '. ' + note : label;
       }
     };
 
@@ -332,6 +341,86 @@
   }
 
   /* ----------------------------------------------------------------------
+     Progress rail + header state
+     The rail is built from the sections present on the page rather than
+     declared, so adding, removing or reordering sections keeps it correct.
+     ---------------------------------------------------------------------- */
+
+  var rail = {
+    root: null,
+    links: [],
+    targets: [],
+    observer: null,
+
+    build: function () {
+      this.root = document.querySelector('[data-purelane-rail]');
+      if (!this.root) return;
+
+      this.targets = Array.prototype.slice.call(
+        document.querySelectorAll('[data-rail-label][id]')
+      );
+
+      this.root.textContent = '';
+      this.links = this.targets.map(function (section) {
+        var link = document.createElement('a');
+        link.href = '#' + section.id;
+        link.setAttribute('aria-label', section.getAttribute('data-rail-label'));
+        this.root.appendChild(link);
+        return link;
+      }, this);
+
+      this.track();
+    },
+
+    // Mark the section currently crossing the upper third of the viewport.
+    track: function () {
+      if (!('IntersectionObserver' in window)) return;
+      if (this.observer) this.observer.disconnect();
+      if (!this.targets.length) return;
+
+      var self = this;
+      var active = new Set();
+
+      this.observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) active.add(entry.target);
+          else active.delete(entry.target);
+        });
+
+        var index = -1;
+        self.targets.forEach(function (section, i) {
+          if (active.has(section)) index = i;
+        });
+        if (index < 0) return;
+
+        self.links.forEach(function (link, i) {
+          link.classList.toggle('on', i === index);
+          if (i === index) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      }, { rootMargin: '-42% 0px -58% 0px', threshold: 0 });
+
+      this.targets.forEach(function (section) { self.observer.observe(section); });
+    }
+  };
+
+  // The nav pill lifts closer to the top once the page has moved.
+  var header = {
+    el: null,
+    init: function () {
+      this.el = document.querySelector('[data-purelane-header]');
+      if (!this.el) return;
+      this.onScroll = this.onScroll.bind(this);
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      this.onScroll();
+    },
+    onScroll: function () {
+      var y = window.scrollY || window.pageYOffset;
+      this.el.classList.toggle('up', y > 90);
+    }
+  };
+
+  /* ----------------------------------------------------------------------
      Hero parallax
      Scroll-linked transform on the hero product stage. Writes only — no
      geometry is read in the frame callback, so it costs no forced layout.
@@ -388,6 +477,8 @@
     bindReveals(document);
     scenes.init();
     parallax.init();
+    rail.build();
+    header.init();
   }
 
   if (document.readyState === 'loading') {
@@ -400,11 +491,16 @@
     bindReveals(event.target);
     scenes.observe(event.target);
     parallax.scan();
+    rail.build();
+    header.init();
   });
 
   document.addEventListener('shopify:section:unload', function (event) {
     scenes.forget(event.target);
     parallax.scan();
+    // Rebuild after the node is actually gone, or the removed section is still
+    // in the DOM when the rail queries for it.
+    window.setTimeout(function () { rail.build(); }, 0);
   });
 
   // Reordering keeps the same nodes but changes their document position, so
@@ -414,6 +510,7 @@
     scenes.current = 0;
     scenes.observe(document);
     parallax.scan();
+    rail.build();
   });
 
   // Selecting a section in the editor scrolls to it; make sure anything that

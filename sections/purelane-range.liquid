@@ -1,0 +1,89 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  The full range: a shelf of every bottle. Reads a collection, so it grows as
+  the catalogue does rather than needing a new image pasted in.
+{%- endcomment -%}
+
+{%- liquid
+  assign source = section.settings.collection
+  assign limit = section.settings.products_to_show
+-%}
+
+<section
+  class="purelane purelane-sec purelane-range"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'Range' | escape }}"
+>
+  <div class="wrap">
+    <div class="glass range rv">
+      <div class="range-head">
+        <div>
+          {%- if section.settings.kicker != blank -%}
+            <span class="kicker">{{ section.settings.kicker }}</span>
+          {%- endif -%}
+          {%- if section.settings.title != blank -%}
+            <h2 class="d2">{{ section.settings.title }}</h2>
+          {%- endif -%}
+        </div>
+        {%- if section.settings.text != blank -%}
+          <p class="body-s range-note">{{ section.settings.text }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if source.products.size > 0 -%}
+        <div class="stripwrap">
+          <ul class="rangerow" role="list">
+            {%- for product in source.products limit: limit -%}
+              <li>
+                <a href="{{ product.url }}">
+                  {% render 'purelane-product-media', product: product, sizes: '140px' %}
+                  <span class="visually-hidden">{{ product.title }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+        {%- if section.settings.hint != blank -%}
+          <p class="striphint">{{ section.settings.hint }}</p>
+        {%- endif -%}
+      {%- elsif request.design_mode -%}
+        <p class="purelane-empty">Pick a collection to fill the shelf.</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane range strip",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The full range" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Every room, one shelf" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Floors, taps, kitchen, laundry, bathroom and hands. Plant-based formulas that replace every harsh bottle under your sink." },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "min": 4, "max": 20, "step": 1, "label": "Products to show", "default": 10 },
+    { "type": "text", "id": "hint", "label": "Scroll hint", "default": "Swipe to see the full shelf" },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "range" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "Range" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "3"
+    }
+  ],
+  "presets": [{ "name": "Purelane range strip" }]
+}
+{% endschema %}

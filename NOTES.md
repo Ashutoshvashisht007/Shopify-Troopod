@@ -1,13 +1,22 @@
 # Build notes — Purelane
 
-Five homepage sections from `_prototype/purelane-homepage.html`, on a clean
-Dawn 16.0.0 install. First commit is unmodified Dawn so every line of the diff
-after it is mine.
+The complete homepage from `_prototype/purelane-homepage.html`, rebuilt as
+production Shopify sections on a clean Dawn 16.0.0 install. First commit is
+unmodified Dawn so every line of the diff after it is mine.
 
 - **Store** — `purelane-assignment-lyw1aoer.myshopify.com`, password `tangew`
-- **Theme** — "Purelane (Dawn 16 build)", `#165471322347`
-- **Sections** — hero, reviews rail, combos, bundles, shop grid
+- **Theme** — "Purelane (Dawn 16 build)", `#165471322347` (live)
 - `shopify theme check` — 0 errors (11 warnings, all pre-existing in stock Dawn)
+
+**The five required sections:** hero, shop grid, combos, bundles, reviews rail.
+
+**Everything else in the file, also built:** ticker, header nav pill, scroll
+progress rail, ingredients, pillars, proof (rotator + stats), range strip,
+why-bundles, categories, trust bar, signup, footer and the mobile sticky CTA —
+17 sections in total. Stock Dawn's header, announcement bar and footer are
+replaced by the Purelane equivalents in the header and footer groups.
+
+Rendered page height is 7615px against the prototype's 7601px at 1440.
 
 ---
 
@@ -68,6 +77,27 @@ IntersectionObserver against a zero-height band at the viewport middle — no
 scroll handler and no layout reads at all. The only remaining scroll listener
 is the hero parallax, which writes transforms and reads nothing.
 
+### The chrome only looked like chrome
+
+The nav, ticker, rail and footer were mock-ups, not components:
+
+- The nav's five links, search, account and cart were hardcoded `<button>`s
+  that did nothing, with a permanently "0" cart badge and a decorative burger
+  that opened nothing.
+- The signup form was `onsubmit="return false"` — it looked like a form and
+  threw the address away.
+- The progress rail hardcoded seven dots pointing at seven anchors. Delete a
+  section and you get a dot that scrolls nowhere; add one and it is missing.
+- The ticker's four messages were written out twice, because a -50% marquee
+  needs duplicated content to loop.
+
+In the build: links come from Shopify navigation menus, the cart badge is the
+live item count (and hides at zero), the burger opens a real `<details>`
+disclosure that works with no JavaScript, the signup posts to Shopify's
+customer form and reports success and errors, the rail builds itself from
+whatever sections are on the page, and the ticker loops twice over one list of
+blocks.
+
 ### Duplicate ids across the caustics layers
 
 The four water layers each declare `<defs>` with the same ids (`cg`, `wf`,
@@ -97,9 +127,15 @@ images next to it, so they can disagree.
 | Card title links ~16px tall | `padding-block` + equal negative `margin-block` → 24px target, layout pixel-identical |
 | Whole-card links would swallow the Add to cart button | Title is the link; image is `aria-hidden` + `tabindex="-1"`, so one tab stop per card |
 
-Measured after the fixes: **0 contrast failures** across kicker, lede, card
-title, rating, price, compare-at, badge, fine print, review body, per-unit and
-both button styles.
+Measured across the whole page after the fixes: **0 contrast failures** and
+**0 interactive targets under 24px without a padded hit area** (106 focusable
+elements). Footer links and the ticker's pause control needed the same
+padding/negative-margin treatment as the card titles; every carousel and rail
+dot is padded out to 24×24 with the visual dot unchanged.
+
+Heading order across all 17 sections is `h1 → h2 → h3` with no skips, and there
+is now exactly one `h1` on the page — replacing Dawn's header removed the
+duplicate that its logo `h1` was creating.
 
 ### Performance
 
@@ -197,9 +233,13 @@ from a grid.
 Found by pushing the theme and reading computed styles off the rendered page,
 not by reading my own markup:
 
-1. **Dawn's `base.css` has `div:empty { display: none }`.** The four scene
-   layers and the vignette are empty by design — they exist only to paint —
-   so Dawn hid the entire backdrop.
+1. **Dawn's `base.css` has `a:empty, div:empty, p:empty, h1..h6:empty
+   { display: none }`.** This bit twice. First it hid the entire scene
+   backdrop, whose four layers and vignette are empty by design — they exist
+   only to paint. Later it hid all eleven progress rail dots, which are empty
+   anchors carrying an `aria-label`. After the second occurrence I scripted a
+   sweep of every element on the page that rule can match and confirmed the
+   count still hidden is now zero, rather than waiting to trip over a third.
 2. **`.purelane` set `position: relative` and the backdrop carried both
    classes.** Whichever stylesheet parsed last won, and a `position: fixed`
    full-viewport layer became a 0px-tall relative box. Tokens and layout are
@@ -239,6 +279,7 @@ Verified by driving the rendered page, not by inspection:
 | Test | Result |
 |---|---|
 | Two hero sections on one page | Both carousels upgrade and run independently; **zero duplicate ids** from my markup |
+| Full 17-section page | 2 carousels + 2 marquees all upgrade, 52 lazy images / 1 eager, 0 missing alt, 0 missing dimensions, 0 console errors |
 | Sections reordered (shop first, hero last) | Renders correctly; backdrop reports `scene 3` — the sequence follows the DOM, not authoring order |
 | Hero deleted | Backdrop survives (it lives in the layout, not the hero); no console errors; marquee unaffected |
 
@@ -256,11 +297,10 @@ formatting** — there is no Admin API mutation for it (I checked all 483), and
 overriding the symbol in Liquid would mean not using the platform's money
 filter, which seemed worse than one settings change.
 
-**The fold.** The prototype's nav is fixed and overlaps a `100svh` hero. Dawn's
-header is static, so the same hero starts below it and the CTAs sit lower. I
-could subtract Dawn's `--header-height`, but Dawn sets that from JavaScript
-after load, so doing so would trade a layout-shift-free page for measurable
-CLS. Left at `100svh`, with a 60–100% setting so a merchant can dial it.
+**The fold** is now correct: the Purelane header is `position: fixed` and
+overlaps the `100svh` hero exactly as the prototype's does, so the CTAs land
+where the design puts them. This was an open gap while stock Dawn's static
+header was still in place.
 
 **Carousel dot spacing.** The 24×24 hit areas are verified working, but at 7px
 apart adjacent dots overlap, so WCAG 2.5.8's spacing exception is not met.
@@ -271,15 +311,11 @@ raising with whoever owns it rather than deciding unilaterally.
 navigates to `/cart` rather than opening Dawn's cart drawer. Wiring it to
 Dawn's `product-form` component is maybe an hour.
 
-**Two `h1`s on the homepage** — Dawn renders the shop name as `h1` on the index
-template, and the hero headline is also `h1`. Mine is the correct one; I did
-not want to edit Dawn's header for a section assignment.
+**The prototype's own dead CSS.** `.voices` / `.voice` is fully styled and
+never used by any markup in the file — another symptom of the two-palette,
+two-generation history. Not carried over.
 
-**Not built** (bonus in the brief): ingredients, how-it-works, proof/rotator,
-range strip, why-bundles, categories, trust bar, signup, footer, sticky CTA,
-and the prototype's own nav and ticker.
-
-With more time I would also add a stress preset (20 products, 5 combos, empty
+With more time I would add a stress preset (20 products, 5 combos, empty
 collections) to catch layout breaks in review rather than in production, and
 pull the shared card into a proper block-driven section so the combos rail and
-the shop grid are one section with two layouts.
+the shop grid become one section with two layouts.

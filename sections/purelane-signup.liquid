@@ -1,0 +1,89 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Newsletter signup.
+
+  The prototype's form was `onsubmit="return false"` — it looked like a form
+  and did nothing. This posts to Shopify's real customer form, so an address
+  actually lands in the customer list, and it reports success and errors
+  instead of swallowing them.
+{%- endcomment -%}
+
+<section
+  class="purelane purelane-sec purelane-signup"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+>
+  <div class="wrap">
+    <div class="glass signup rv">
+      {%- if section.settings.kicker != blank -%}
+        <span class="kicker">{{ section.settings.kicker }}</span>
+      {%- endif -%}
+      {%- if section.settings.title != blank -%}
+        <h2 class="d2">{{ section.settings.title }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="lede">{{ section.settings.text }}</p>
+      {%- endif -%}
+
+      {%- form 'customer', class: 'signup-form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+
+        {%- if form.posted_successfully? -%}
+          <p class="form-note form-ok" role="status">
+            {{ section.settings.success_text | default: "Thanks — check your inbox." }}
+          </p>
+        {%- elsif form.errors -%}
+          <p class="form-note form-error" role="alert">
+            {{ form.errors.messages.email | default: 'That email address looks wrong.' }}
+          </p>
+        {%- endif -%}
+
+        <label class="visually-hidden" for="signup-{{ section.id }}">Email address</label>
+        <input
+          id="signup-{{ section.id }}"
+          type="email"
+          name="contact[email]"
+          value="{{ form.email }}"
+          placeholder="{{ section.settings.placeholder }}"
+          autocomplete="email"
+          required
+          {% if form.errors %}aria-invalid="true"{% endif %}
+        >
+        <button class="btn btn-primary" type="submit">{{ section.settings.button_label }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane signup",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Join the Purelane Club" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Get ₹100 off your first bundle" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Plus first access to new launches and restocks." },
+    { "type": "text", "id": "placeholder", "label": "Field placeholder", "default": "your@email.com" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Get my ₹100 off" },
+    { "type": "text", "id": "success_text", "label": "Success message", "default": "Thanks — check your inbox." },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "signup" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "4"
+    }
+  ],
+  "presets": [{ "name": "Purelane signup" }]
+}
+{% endschema %}

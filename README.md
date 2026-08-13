@@ -1,7 +1,9 @@
 # Purelane — Shopify build
 
-Five production homepage sections built from a design prototype, on a clean
-Dawn 16.0.0 install.
+The complete Purelane homepage rebuilt as production Shopify sections on a
+clean Dawn 16.0.0 install — the five required sections plus every other piece
+of the prototype: ticker, nav, progress rail, ingredients, pillars, proof,
+range strip, why-bundles, categories, trust bar, signup, footer and sticky CTA.
 
 | | |
 |---|---|
@@ -19,6 +21,8 @@ diffing against.
 
 ## Sections
 
+The five required ones:
+
 | Section | File | Data source |
 |---|---|---|
 | Hero | [`sections/purelane-hero.liquid`](sections/purelane-hero.liquid) | Product blocks; price from a bundle product or the sum of the slide |
@@ -26,6 +30,24 @@ diffing against.
 | Combos | [`sections/purelane-combos.liquid`](sections/purelane-combos.liquid) | Collection of combo products + `custom.combo_items` |
 | Bundles | [`sections/purelane-bundles.liquid`](sections/purelane-bundles.liquid) | Tier blocks → bundle products |
 | Reviews rail | [`sections/purelane-reviews.liquid`](sections/purelane-reviews.liquid) | `purelane_review` metaobjects |
+
+And the rest of the page:
+
+| Section | File | Data source |
+|---|---|---|
+| Ticker | [`sections/purelane-ticker.liquid`](sections/purelane-ticker.liquid) | Message blocks |
+| Header | [`sections/purelane-header.liquid`](sections/purelane-header.liquid) | Navigation menu, live cart count |
+| Progress rail | [`snippets/purelane-rail.liquid`](snippets/purelane-rail.liquid) | Built from the sections on the page |
+| Ingredients | [`sections/purelane-ingredients.liquid`](sections/purelane-ingredients.liquid) | Blocks + botanical art snippet |
+| Pillars | [`sections/purelane-pillars.liquid`](sections/purelane-pillars.liquid) | Blocks |
+| Proof | [`sections/purelane-proof.liquid`](sections/purelane-proof.liquid) | Collection rotator + stat blocks |
+| Range strip | [`sections/purelane-range.liquid`](sections/purelane-range.liquid) | Collection |
+| Why bundles | [`sections/purelane-why-bundles.liquid`](sections/purelane-why-bundles.liquid) | Blocks |
+| Categories | [`sections/purelane-categories.liquid`](sections/purelane-categories.liquid) | Collection per card |
+| Trust bar | [`sections/purelane-trust.liquid`](sections/purelane-trust.liquid) | Blocks |
+| Signup | [`sections/purelane-signup.liquid`](sections/purelane-signup.liquid) | Shopify customer form |
+| Footer | [`sections/purelane-footer.liquid`](sections/purelane-footer.liquid) | Navigation menus |
+| Sticky CTA | [`sections/purelane-sticky.liquid`](sections/purelane-sticky.liquid) | Settings |
 
 ## Running it
 

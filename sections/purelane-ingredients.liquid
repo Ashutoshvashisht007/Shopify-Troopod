@@ -1,0 +1,115 @@
+{{ 'purelane-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="purelane purelane-sec purelane-ingredients"
+  id="{{ section.settings.anchor | default: section.id }}"
+  data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: 'Ingredients' | escape }}"
+>
+  <div class="wrap">
+    <div class="glass sec-pad rv">
+      {% render 'purelane-section-head',
+        kicker: section.settings.kicker,
+        title: section.settings.title,
+        lede: section.settings.lede
+      %}
+
+      {%- if section.blocks.size > 0 -%}
+        {%- comment -%}
+          A list of ingredients is a list. The prototype used bare divs, so a
+          screen reader had no idea how many there were or where they ended.
+        {%- endcomment -%}
+        <ul class="ing" role="list">
+          {%- for block in section.blocks -%}
+            <li class="ing-i" {{ block.shopify_attributes }}>
+              <div class="art">
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 200
+                    | image_tag: loading: 'lazy', widths: '100, 140, 200', alt: block.settings.title
+                  }}
+                {%- else -%}
+                  {% render 'purelane-art', art: block.settings.art %}
+                {%- endif -%}
+              </div>
+              <h3>{{ block.settings.title }}</h3>
+              <p>{{ block.settings.text }}</p>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane ingredients",
+  "tag": "section",
+  "class": "purelane-section-wrapper",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Sourced from nature" },
+    { "type": "text", "id": "lede", "label": "Intro text" },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "ingredients" },
+    { "type": "text", "id": "rail_label", "label": "Progress rail label", "default": "Ingredients" },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Background depth",
+      "options": [
+        { "value": "1", "label": "1 — Surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — Deep" }
+      ],
+      "default": "2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "select",
+          "id": "art",
+          "label": "Drawing",
+          "options": [
+            { "value": "coconut", "label": "Coconut" },
+            { "value": "orange-peel", "label": "Orange peel" },
+            { "value": "soap-nut", "label": "Soap nut" },
+            { "value": "neem", "label": "Neem" },
+            { "value": "lemongrass", "label": "Lemongrass" }
+          ],
+          "default": "coconut"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Overrides the drawing above. Use for an ingredient the drawings do not cover."
+        },
+        { "type": "text", "id": "title", "label": "Name", "default": "Coconut" },
+        { "type": "text", "id": "text", "label": "Description", "default": "Plant-derived cleansers that lift grease" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane ingredients",
+      "blocks": [
+        { "type": "ingredient", "settings": { "art": "coconut", "title": "Coconut", "text": "Plant-derived cleansers that lift grease" } },
+        { "type": "ingredient", "settings": { "art": "orange-peel", "title": "Orange peel", "text": "Natural degreaser and fresh citrus lift" } },
+        { "type": "ingredient", "settings": { "art": "soap-nut", "title": "Soap nut", "text": "A traditional plant foaming agent" } },
+        { "type": "ingredient", "settings": { "art": "neem", "title": "Neem", "text": "Time-tested antibacterial from the tree" } },
+        { "type": "ingredient", "settings": { "art": "lemongrass", "title": "Lemongrass", "text": "Clean fragrance with nothing synthetic" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

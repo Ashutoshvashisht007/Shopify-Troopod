@@ -12,6 +12,7 @@
   class="purelane purelane-sec purelane-shop"
   id="{{ section.settings.anchor | default: section.id }}"
   data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: "Shop" | escape }}"
 >
   <div class="wrap">
     {% render 'purelane-section-head',
@@ -143,6 +144,12 @@
       "label": "Anchor",
       "info": "Lets other sections link straight here, e.g. a button pointing at #shop.",
       "default": "shop"
+    },
+    {
+      "type": "text",
+      "id": "rail_label",
+      "label": "Progress rail label",
+      "default": "Shop"
     },
     {
       "type": "select",

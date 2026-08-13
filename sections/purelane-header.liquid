@@ -1,0 +1,123 @@
+{{ 'purelane-chrome.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Purelane header: the floating glass nav pill.
+
+  Production differences from the prototype's version, which was a static
+  mock-up:
+  - Links come from a Shopify navigation menu, not a hardcoded list.
+  - Search, account and cart are real links to the real routes; the cart count
+    is the live item count, not a hardcoded "0", and it is hidden when empty.
+  - The burger opens an actual mobile menu (a <details> disclosure, so it works
+    with no JavaScript at all) rather than being decorative.
+  - The account link respects whether customer accounts are enabled.
+{%- endcomment -%}
+
+<header class="purelane purelane-header" data-purelane-header>
+  <div class="navpill glass">
+    <a class="brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} — home">
+      <span class="mark">{% render 'purelane-icon', icon: 'mark' %}</span>
+      <span class="txt">
+        <span class="n1">{{ section.settings.brand_name | default: shop.name }}</span>
+        {%- if section.settings.brand_tagline != blank -%}
+          <span class="n2">{{ section.settings.brand_tagline }}</span>
+        {%- endif -%}
+      </span>
+    </a>
+
+    {%- if section.settings.menu != blank -%}
+      <nav class="nav" aria-label="Main">
+        {%- for link in section.settings.menu.links -%}
+          <a
+            href="{{ link.url }}"
+            {% if link.current %}aria-current="page"{% endif %}
+          >{{ link.title }}</a>
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+
+    <div class="navtools">
+      <a class="ico hide-s" href="{{ routes.search_url }}" aria-label="Search">
+        {% render 'purelane-icon', icon: 'search' %}
+      </a>
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a
+          class="ico hide-s"
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          aria-label="{% if customer %}Account{% else %}Log in{% endif %}"
+        >
+          {% render 'purelane-icon', icon: 'account' %}
+        </a>
+      {%- endif -%}
+
+      <a
+        class="ico"
+        href="{{ routes.cart_url }}"
+        aria-label="Cart, {{ cart.item_count }} item{% unless cart.item_count == 1 %}s{% endunless %}"
+      >
+        {% render 'purelane-icon', icon: 'cart' %}
+        {%- if cart.item_count > 0 -%}
+          <span class="dot" aria-hidden="true">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+
+      {%- if section.settings.menu != blank -%}
+        {%- comment -%}
+          A <details> disclosure rather than a JS-toggled panel: it opens,
+          closes and traps focus correctly with no script at all, which is one
+          fewer thing that can break when a section is reloaded in the editor.
+        {%- endcomment -%}
+        <details class="navmenu">
+          <summary class="ico burger" aria-label="Menu">
+            <span class="burger-open">{% render 'purelane-icon', icon: 'burger' %}</span>
+            <span class="burger-close">{% render 'purelane-icon', icon: 'close' %}</span>
+          </summary>
+          <div class="navdrawer glass">
+            <nav aria-label="Mobile">
+              {%- for link in section.settings.menu.links -%}
+                <a href="{{ link.url }}">{{ link.title }}</a>
+              {%- endfor -%}
+            </nav>
+          </div>
+        </details>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Purelane header",
+  "tag": "div",
+  "class": "purelane-header-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand name",
+      "info": "Defaults to the store name.",
+      "default": "Purelane"
+    },
+    {
+      "type": "text",
+      "id": "brand_tagline",
+      "label": "Tagline",
+      "default": "Clean, simply"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Stay visible on scroll",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "Purelane header" }]
+}
+{% endschema %}

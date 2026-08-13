@@ -19,6 +19,7 @@
   class="purelane purelane-sec purelane-bundles"
   id="{{ section.settings.anchor | default: section.id }}"
   data-scene="{{ section.settings.scene }}"
+  data-rail-label="{{ section.settings.rail_label | default: "Bundles" | escape }}"
 >
   <div class="wrap">
     {%- if section.settings.title != blank or section.settings.lede != blank -%}
@@ -191,6 +192,12 @@
       "id": "anchor",
       "label": "Anchor",
       "default": "bundles"
+    },
+    {
+      "type": "text",
+      "id": "rail_label",
+      "label": "Progress rail label",
+      "default": "Bundles"
     },
     {
       "type": "select",
